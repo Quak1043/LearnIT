@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>LearnIT - 意大利语 B2 备考</title>
+  <meta name="description" content="意大利语 B2 全功能备考学习平台">
+  <meta name="theme-color" content="#A0522D">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='30' fill='%23A0522D'/><text x='96' y='120' font-family='serif' font-size='100' font-weight='bold' text-anchor='middle' fill='%23FFF8F0'>L</text></svg>">
+
+  <!-- 字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- 样式 -->
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/polish.css">
+</head>
+<body>
+
+  <!-- 头部栏 -->
+  <header class="app-header" id="appHeader">
+    <button class="menu-btn" id="menuBtn" onclick="App.toggleSidebar()" aria-label="打开菜单">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <button class="header-back-btn" id="headerBack" style="display:none" onclick="App.goBack()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>返回</span>
+    </button>
+    <h1 id="pageTitle">LearnIT</h1>
+    <div class="header-right">
+      <button class="header-back-btn" onclick="App.navigate('settings')" title="设置">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main id="mainContent" class="page-content">
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <p>加载中...</p>
+    </div>
+  </main>
+
+  <!-- 侧边栏导航 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">L</div>
+      <div class="sidebar-brand-text">
+        <div class="sidebar-title">LearnIT</div>
+        <div class="sidebar-sub">B2 · TOLC-I</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item" data-route="home" onclick="App.navigate('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V9.5z"/></svg>
+        <span>首页</span>
+      </button>
+      <button class="nav-item" data-route="practice" onclick="App.navigate('practice')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>练习</span>
+      </button>
+      <button class="nav-item" data-route="mockexam" onclick="App.navigate('mockexam')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+        <span>模拟考</span>
+      </button>
+      <button class="nav-item" data-route="mistakes" onclick="App.navigate('mistakes')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>错题本</span>
+      </button>
+      <button class="nav-item" data-route="progress" onclick="App.navigate('progress')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        <span>进度</span>
+      </button>
+      <button class="nav-item" data-route="profile" onclick="App.navigate('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>我的</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="nav-item" data-route="settings" onclick="App.navigate('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>设置</span>
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="App.toggleSidebar(false)"></div>
+
+  <!-- 脚本 -->
+  <!-- Firebase SDK (compat 版，支持 file:// 直接双击打开) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils/storage.js"></script>
+  <script src="js/utils/sm2.js"></script>
+  <script src="js/utils/helpers.js"></script>
+
+  <!-- 数据文件 -->
+  <script src="js/data/grammar-data.js"></script>
+  <script src="js/data/reading-data.js"></script>
+  <script src="js/data/listening-data.js"></script>
+  <script src="js/data/vocabulary.js"></script>
+  <script src="js/data/mock-exams.js"></script>
+  <script src="js/data/conjugation-data.js"></script>
+  <script src="js/data/prepositions-data.js"></script>
+  <script src="js/data/culture-data.js"></script>
+  <script src="js/data/exam-tips-data.js"></script>
+
+  <!-- TOLC-I 数据文件 -->
+  <script src="js/tolci/data/tolci-math-data.js"></script>
+  <script src="js/tolci/data/tolci-logic-data.js"></script>
+  <script src="js/tolci/data/tolci-physics-data.js"></script>
+  <script src="js/tolci/data/tolci-chemistry-data.js"></script>
+  <script src="js/tolci/data/tolci-reading-data.js"></script>
+  <script src="js/tolci/data/tolci-vocab-data.js"></script>
+
+  <!-- 模块文件 -->
+  <script src="js/modules/home.js"></script>
+  <script src="js/modules/grammar.js"></script>
+  <script src="js/modules/reading.js"></script>
+  <script src="js/modules/listening.js"></script>
+  <script src="js/modules/writing.js"></script>
+  <script src="js/modules/speaking.js"></script>
+  <script src="js/modules/flashcards.js"></script>
+  <script src="js/modules/mock-exam.js"></script>
+  <script src="js/modules/mistakes.js"></script>
+  <script src="js/modules/progress.js"></script>
+  <script src="js/modules/daily-tasks.js"></script>
+  <script src="js/modules/dictation.js"></script>
+  <script src="js/modules/conjugation.js"></script>
+  <script src="js/modules/prepositions.js"></script>
+  <script src="js/modules/culture.js"></script>
+  <script src="js/modules/exam-tips.js"></script>
+  <script src="js/modules/settings.js"></script>
+
+  <!-- TOLC-I 模块文件 -->
+  <script src="js/tolci/tolci-home.js"></script>
+  <script src="js/tolci/tolci-practice.js"></script>
+  <script src="js/tolci/tolci-mockexam.js"></script>
+  <script src="js/tolci/tolci-vocab.js"></script>
+  <script src="js/tolci/tolci-progress.js"></script>
+  <script src="js/tolci/tolci-tasks.js"></script>
+  <script src="js/tolci/tolci-context-menu.js"></script>
+
+  <!-- 主应用 -->
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+/* ============================================
+   意大利语 B2 备考网站 - 主题变量
+   暖色学术风：奶油白/米白背景，暖棕/陶土色点缀，深红强调
+   ============================================ */
+
+:root {
+  /* 背景色系 */
+  --bg-cream: #FFF8F0;        /* 主背景 - 奶油白 */
+  --bg-warm: #FBF3E8;         /* 次背景 - 温暖米白 */
+  --bg-card: #FFFFFF;          /* 卡片背景 */
+  --bg-card-hover: #FFF5EB;   /* 卡片悬停 */
+  --bg-overlay: rgba(139, 69, 19, 0.08); /* 遮罩层 */
+  --bg-input: #FDF8F2;        /* 输入框背景 */
+
+  /* 主色调 - 暖棕/陶土 */
+  --color-primary: #A0522D;   /* 陶土色 - 主色 */
+  --color-primary-dark: #8B4513; /* 鞍棕色 - 深主色 */
+  --color-primary-light: #C47844; /* 浅陶土 */
+  --color-accent: #800000;    /* 深红 - 强调色 */
+
+  /* 文字色系 */
+  --text-primary: #3D2817;    /* 深棕 - 主文字 */
+  --text-secondary: #6B5345;  /* 中棕 - 次文字 */
+  --text-muted: #9B8B7E;      /* 灰棕 - 辅助文字 */
+  --text-light: #C4B5A6;      /* 浅棕 - 淡文字 */
+  --text-white: #FFF8F0;      /* 奶油白 - 反白文字 */
+
+  /* 功能色 */
+  --color-success: #5B8C5A;   /* 柔绿 - 正确 */
+  --color-success-bg: #EDF5ED;
+  --color-error: #C0473F;     /* 柔红 - 错误 */
+  --color-error-bg: #FBEEEC;
+  --color-warning: #D49A3D;   /* 琥珀 - 警告 */
+  --color-warning-bg: #FDF6E9;
+  --color-info: #5B7B9C;      /* 蓝灰 - 信息 */
+  --color-info-bg: #EDF2F6;
+
+  /* 边框 */
+  --border-light: #E8DDD0;    /* 浅棕边框 */
+  --border-medium: #D4C5B3;   /* 中棕边框 */
+  --border-focus: #A0522D;    /* 聚焦边框 */
+
+  /* 阴影 */
+  --shadow-sm: 0 1px 3px rgba(139, 69, 19, 0.08);
+  --shadow-md: 0 4px 12px rgba(139, 69, 19, 0.10);
+  --shadow-lg: 0 8px 28px rgba(139, 69, 19, 0.14);
+  --shadow-xl: 0 16px 48px rgba(139, 69, 19, 0.18);
+
+  /* 圆角 */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+
+  /* 间距 */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+
+  /* 字体 */
+  --font-serif: 'Playfair Display', 'Noto Serif SC', Georgia, serif;
+  --font-sans: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* 字号 */
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-base: 16px;
+  --fs-md: 18px;
+  --fs-lg: 22px;
+  --fs-xl: 28px;
+  --fs-2xl: 36px;
+  --fs-3xl: 48px;
+
+  /* 导航栏高度 */
+  --nav-height: 64px;
+  --header-height: 56px;
+
+  /* 动画 */
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.25s ease;
+  --transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* 渐变 */
+  --gradient-warm: linear-gradient(135deg, #A0522D 0%, #8B4513 100%);
+  --gradient-cream: linear-gradient(180deg, #FFF8F0 0%, #FBF3E8 100%);
+  --gradient-accent: linear-gradient(135deg, #800000 0%, #A0522D 100%);
+}

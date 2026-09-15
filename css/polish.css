@@ -1,0 +1,243 @@
+/* ============================================
+   LearnIT - UI 精致化补充层
+   需在 style.css 之后加载；保持暖色学术风，统一质感与交互细节
+   ============================================ */
+
+/* 全局焦点可见圈（可访问性 + 更现代的反馈） */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* 选中文字颜色 */
+::selection {
+  background: rgba(160, 82, 45, 0.2);
+  color: var(--text-primary);
+}
+
+/* 更细的滚动条（桌面端） */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: var(--border-medium);
+  border-radius: var(--radius-full);
+  border: 2px solid var(--bg-cream);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--color-primary-light); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* 页面背景：轻微分层，减少扁平感 */
+body { background: var(--gradient-cream); }
+.page-content {
+  background: radial-gradient(120% 80% at 50% -10%, rgba(160, 82, 45, 0.06), transparent 60%);
+}
+
+/* ===== 顶部栏 ===== */
+.app-header {
+  box-shadow: 0 1px 0 rgba(139, 69, 19, 0.04), 0 6px 20px -12px rgba(139, 69, 19, 0.18);
+}
+.app-header h1 { letter-spacing: 0.2px; }
+.header-back-btn { border-radius: var(--radius-full); }
+
+/* ===== 底部导航：激活项软色药丸 ===== */
+.bottom-nav {
+  box-shadow: 0 -1px 0 rgba(139, 69, 19, 0.04), 0 -8px 24px -16px rgba(139, 69, 19, 0.16);
+}
+.nav-item {
+  position: relative;
+  border-radius: 16px;
+  transition: color var(--transition-base), background var(--transition-base), transform var(--transition-fast);
+}
+.nav-item:hover { background: rgba(160, 82, 45, 0.06); }
+.nav-item.active {
+  color: var(--color-primary);
+  background: linear-gradient(180deg, rgba(160, 82, 45, 0.10), rgba(160, 82, 45, 0.04));
+  margin: 6px 4px;
+  padding: 6px 14px;
+  min-width: 64px;
+}
+.nav-item.active svg { transform: scale(1.08); }
+
+/* ===== 卡片：更柔的分层阴影 + 悬停强调 ===== */
+.card {
+  box-shadow: 0 1px 2px rgba(139, 69, 19, 0.04), 0 10px 28px -18px rgba(139, 69, 19, 0.22);
+  border-color: var(--border-light);
+}
+.card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 2px 6px rgba(139, 69, 19, 0.06), 0 18px 40px -20px rgba(139, 69, 19, 0.26);
+  border-color: var(--color-primary-light);
+}
+
+/* ===== 按钮 ===== */
+.btn {
+  transition: transform var(--transition-fast), box-shadow var(--transition-base), background var(--transition-base);
+}
+.btn-primary {
+  background: linear-gradient(135deg, #B2643A 0%, #A0522D 55%, #8B4513 100%);
+  box-shadow: 0 6px 18px -8px rgba(160, 82, 45, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(160, 82, 45, 0.6);
+}
+.btn-secondary { border-width: 1.5px; }
+.btn-secondary:hover { background: var(--bg-card-hover); }
+
+/* ===== 输入框 ===== */
+.input-field { border-width: 1.5px; background: var(--bg-card); }
+.input-field:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(160, 82, 45, 0.12);
+}
+
+/* ===== 徽章：更紧致 ===== */
+.badge { font-weight: 600; letter-spacing: 0.4px; }
+
+/* ===== 答题选项：更清晰的悬停/选中/对错 ===== */
+.quiz-option { border-width: 1.5px; }
+.quiz-option:hover:not(.disabled) {
+  transform: translateX(4px);
+  box-shadow: var(--shadow-sm);
+}
+.quiz-option.correct, .quiz-option.incorrect { transform: none; }
+.quiz-option-letter {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  font-size: var(--fs-sm);
+}
+
+/* ===== 列表项 ===== */
+.list-item {
+  border-radius: var(--radius-lg);
+  transition: background var(--transition-base), transform var(--transition-fast), box-shadow var(--transition-base);
+}
+.list-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* ===== 登录页 ===== */
+.auth-page {
+  background: linear-gradient(160deg, #FFF8F0 0%, #F6E9DA 100%);
+}
+.auth-card {
+  box-shadow: 0 2px 8px rgba(139, 69, 19, 0.06), 0 28px 60px -30px rgba(139, 69, 19, 0.28);
+}
+.auth-tab.active { box-shadow: 0 1px 2px rgba(139, 69, 19, 0.08); }
+
+/* ===== 进度条：更细腻的过渡 ===== */
+.progress-fill {
+  background: linear-gradient(90deg, #C47844 0%, #A0522D 60%, #8B4513 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* ===== 侧边栏导航（替代底部导航） ===== */
+:root { --sidebar-width: 240px; }
+
+.sidebar {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: var(--sidebar-width);
+  background: linear-gradient(180deg, #FFFDF9 0%, #FBF3E8 100%);
+  border-right: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  z-index: 110;
+  padding: var(--space-lg) var(--space-md);
+  transition: transform var(--transition-slow);
+  box-shadow: 0 0 40px -24px rgba(139, 69, 19, 0.4);
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-xs) var(--space-sm) var(--space-lg);
+}
+.sidebar-logo {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: var(--gradient-warm);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 22px;
+  box-shadow: var(--shadow-md);
+  flex-shrink: 0;
+}
+.sidebar-title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: var(--fs-lg);
+  color: var(--color-primary-dark);
+  line-height: 1.2;
+}
+.sidebar-sub { font-size: 12px; color: var(--text-muted); }
+
+.sidebar-nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.sidebar-nav .nav-item,
+.sidebar-footer .nav-item {
+  display: flex; flex-direction: row; align-items: center; gap: 12px;
+  width: 100%; min-width: 0; justify-content: flex-start;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: var(--text-secondary);
+  font-size: var(--fs-base);
+  font-weight: 500;
+  text-align: left;
+}
+.sidebar-nav .nav-item svg,
+.sidebar-footer .nav-item svg { width: 22px; height: 22px; }
+.sidebar-nav .nav-item:hover,
+.sidebar-footer .nav-item:hover { background: rgba(160, 82, 45, 0.06); color: var(--color-primary); }
+.sidebar-nav .nav-item.active,
+.sidebar-footer .nav-item.active {
+  background: linear-gradient(90deg, rgba(160, 82, 45, 0.12), rgba(160, 82, 45, 0.04));
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.sidebar-nav .nav-item.active svg { transform: none; }
+.sidebar-footer {
+  padding-top: var(--space-md);
+  margin-top: var(--space-md);
+  border-top: 1px solid var(--border-light);
+}
+
+.sidebar-overlay {
+  position: fixed; inset: 0;
+  background: rgba(30, 15, 5, 0.4);
+  z-index: 105;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-base);
+}
+body.sidebar-open .sidebar-overlay { opacity: 1; pointer-events: auto; }
+
+.menu-btn {
+  display: none;
+  align-items: center; justify-content: center;
+  width: 40px; height: 40px;
+  border-radius: var(--radius-full);
+  color: var(--color-primary);
+}
+
+/* 内容区与顶栏：留出侧边栏宽度，并清出固定顶部栏 */
+.page-content {
+  padding-top: calc(var(--header-height) + var(--space-lg));
+  padding-bottom: var(--space-xl);
+}
+
+/* 桌面：固定左侧栏 */
+@media (min-width: 900px) {
+  .app-header { left: var(--sidebar-width); }
+  .page-content { margin-left: var(--sidebar-width); }
+}
+/* 移动端：抽屉侧边栏 + 菜单按钮 */
+@media (max-width: 899px) {
+  .sidebar { transform: translateX(-100%); }
+  body.sidebar-open .sidebar { transform: translateX(0); }
+  .menu-btn { display: inline-flex; }
+}

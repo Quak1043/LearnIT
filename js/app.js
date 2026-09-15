@@ -1,0 +1,404 @@
+/* ============================================
+ * 主应用逻辑 - 路由、导航、页面管理
+ * ============================================ */
+
+const App = {
+  _currentRoute: "home",
+  _routeHistory: [],
+  _pageModules: {},
+  _pageTitle: "LearnIT",
+  _initialized: false,
+
+  async init() {
+    if (this._initialized) return;
+    this._initialized = true;
+
+    // 检查登录状态
+    await this.checkAuth();
+
+    // 初始化 Firebase（捕获失败）
+    try {
+      await window.FirebaseConfig.init();
+    } catch (e) {
+      console.warn("[App] Firebase 初始化失败:", e.message);
+      window.FirebaseConfig.setFailed(true);
+    }
+
+    // 初始化存储
+    window.Storage.initOnlineListener();
+
+    // 注册 Service Worker (PWA)
+    this.registerSW();
+
+    // 初始化 TOLC-I 悬浮翻译和右键菜单
+    if (window.TolciContextMenu) {
+      window.TolciContextMenu.init();
+      window.TolciContextMenu.initTooltip();
+    }
+
+    // 解析 URL hash
+    const hash = window.location.hash.slice(1) || "home";
+    this.navigate(hash);
+
+    // 监听 hash 变化
+    window.addEventListener("hashchange", () => {
+      const route = window.location.hash.slice(1) || "home";
+      if (route !== this._currentRoute) {
+        this.navigate(route, false);
+      }
+    });
+  },
+
+  // 检查登录状态
+  async checkAuth() {
+    // 检查 Firebase 是否配置且未失败
+    const useFirebase = window.FirebaseConfig.isConfigured() && !window.FirebaseConfig.isFailed();
+
+    if (useFirebase) {
+      const auth = window.FirebaseConfig.getAuth();
+
+      return new Promise((resolve) => {
+        auth.onAuthStateChanged((user) => {
+          if (user) {
+            window.Storage.setUid(user.uid);
+            // 同步待同步数据
+            window.Storage.syncPending();
+          } else {
+            // 未登录，跳转到登录页
+            window.location.href = "index.html";
+          }
+          resolve();
+        });
+
+        // 3秒超时：若 Firebase 认证始终未返回（网络超时/被墙），回退到本地用户
+        // 或跳转登录页，避免页面一直停留在"加载中"。
+        setTimeout(() => {
+          const localUser = Utils.lsGet("currentUser");
+          if (localUser) {
+            window.Storage.setUid(localUser.uid);
+          } else {
+            window.location.href = "index.html";
+          }
+          resolve();
+        }, 3000);
+      });
+    } else {
+      // 本地模式
+      const localUser = Utils.lsGet("currentUser");
+      if (!localUser) {
+        window.location.href = "index.html";
+        return;
+      }
+      window.Storage.setUid(localUser.uid);
+    }
+  },
+
+  // 导航到路由
+  navigate(route, updateHash = true) {
+    // 移动端：切换页面后收起抽屉侧边栏
+    document.body.classList.remove("sidebar-open");
+
+    this._routeHistory.push(this._currentRoute);
+    this._currentRoute = route;
+
+    if (updateHash) {
+      window.location.hash = route;
+    }
+
+    // 更新底部导航高亮
+    document.querySelectorAll(".nav-item").forEach(item => {
+      item.classList.remove("active");
+      const itemRoute = item.dataset.route;
+      // 模糊匹配：如 "grammar" 属于 "practice" 分类
+      if (itemRoute === route ||
+          (itemRoute === "practice" && ["grammar","reading","listening","writing","speaking","flashcards","dictation","conjugation","prepositions","culture"].includes(route)) ||
+          (itemRoute === "mockexam" && route.startsWith("mock")) ||
+          (itemRoute === "progress" && route === "dailytasks") ||
+          (itemRoute === "home" && route.startsWith("tolci-"))) {
+        item.classList.add("active");
+      }
+    });
+
+    // 处理返回按钮显示
+    const showBack = !["home","practice","mockexam","mistakes","progress","profile","settings","tolci-home"].includes(route);
+    document.getElementById("headerBack").style.display = showBack ? "flex" : "none";
+
+    // 渲染页面
+    this.renderPage(route);
+  },
+
+  // 返回
+  goBack() {
+    if (this._routeHistory.length > 0) {
+      const prev = this._routeHistory.pop();
+      this._currentRoute = prev; // 防止 navigate 再次 push
+      this.navigate(prev);
+    } else {
+      this.navigate("home");
+    }
+  },
+
+  // 渲染页面
+  async renderPage(route) {
+    const main = document.getElementById("mainContent");
+    main.innerHTML = '<div class="loading-container"><div class="spinner"></div><p>加载中...</p></div>';
+
+    // 滚动到顶部
+    window.scrollTo(0, 0);
+
+    // 路由映射到模块
+    const routeMap = {
+      home: () => HomeModule.render(main),
+      practice: () => HomeModule.renderPractice(main),
+      grammar: () => GrammarModule.render(main),
+      "grammar-detail": () => GrammarModule.renderDetail(main),
+      reading: () => ReadingModule.render(main),
+      listening: () => ListeningModule.render(main),
+      writing: () => WritingModule.render(main),
+      speaking: () => SpeakingModule.render(main),
+      flashcards: () => FlashcardsModule.render(main),
+      mockexam: () => MockExamModule.renderList(main),
+      "mockexam-take": () => MockExamModule.renderExam(main),
+      "mockexam-result": () => MockExamModule.renderResult(main),
+      mistakes: () => MistakesModule.render(main),
+      progress: () => ProgressModule.render(main),
+      dailytasks: () => DailyTasksModule.render(main),
+      dictation: () => DictationModule.render(main),
+      conjugation: () => ConjugationModule.render(main),
+      prepositions: () => PrepositionsModule.render(main),
+      culture: () => CultureModule.render(main),
+      "culture-detail": () => CultureModule.renderDetail(main),
+      examtips: () => ExamTipsModule.render(main),
+      "examtips-detail": () => ExamTipsModule.renderDetail(main),
+      profile: () => this.renderProfile(main),
+      settings: () => SettingsModule.render(main),
+      // TOLC-I 路由
+      "tolci-home": () => TolciHomeModule.render(main),
+      "tolci-practice-math": () => TolciPracticeModule.render(main, "math"),
+      "tolci-practice-logic": () => TolciPracticeModule.render(main, "logic"),
+      "tolci-practice-physics": () => TolciPracticeModule.render(main, "physics"),
+      "tolci-practice-chemistry": () => TolciPracticeModule.render(main, "chemistry"),
+      "tolci-practice-reading": () => TolciPracticeModule.render(main, "reading"),
+      "tolci-mockexam": () => TolciMockExamModule.renderList(main),
+      "tolci-mockexam-take": () => TolciMockExamModule.renderExam(main),
+      "tolci-vocab": () => TolciVocabModule.render(main),
+      "tolci-progress": () => TolciProgressModule.render(main),
+      "tolci-tasks": () => TolciTasksModule.render(main)
+    };
+
+    const renderer = routeMap[route];
+    if (renderer) {
+      try {
+        await renderer();
+      } catch (e) {
+        console.error(`[App] 渲染页面 ${route} 失败:`, e);
+        main.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><h3>页面加载失败</h3><p>${e.message}</p><button class="btn btn-primary" style="margin-top:16px" onclick="App.navigate('home')">返回首页</button></div>`;
+      }
+    } else if (route.startsWith("tolci-mockexam-result-")) {
+      // TOLC-I 模考结果动态路由
+      const resultId = route.replace("tolci-mockexam-result-", "");
+      try {
+        await TolciMockExamModule.renderResult(main, resultId);
+      } catch (e) {
+        console.error(`[App] 渲染模考结果失败:`, e);
+        main.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><h3>结果加载失败</h3><p>${e.message}</p></div>`;
+      }
+    } else {
+      // 默认回首页
+      HomeModule.render(main);
+    }
+
+    // 更新页面标题
+    this.updatePageTitle(route);
+  },
+
+  // 更新页面标题
+  updatePageTitle(route) {
+    const titles = {
+      home: "LearnIT",
+      practice: "专项练习",
+      grammar: "语法练习",
+      "grammar-detail": "语法详解",
+      reading: "阅读理解",
+      listening: "听力理解",
+      writing: "写作练习",
+      speaking: "口语模拟",
+      flashcards: "词汇闪卡",
+      mockexam: "模拟考试",
+      "mockexam-take": "模拟考试",
+      "mockexam-result": "考试结果",
+      mistakes: "错题本",
+      progress: "学习进度",
+      dailytasks: "每日任务",
+      dictation: "听写练习",
+      conjugation: "动词变位",
+      prepositions: "介词搭配",
+      culture: "文化阅读",
+      "culture-detail": "文化阅读",
+      examtips: "考试攻略",
+      "examtips-detail": "考试攻略",
+      profile: "我的",
+      settings: "设置",
+      "tolci-home": "TOLC-I",
+      "tolci-practice-math": "TOLC-I 数学",
+      "tolci-practice-logic": "TOLC-I 逻辑",
+      "tolci-practice-physics": "TOLC-I 物理",
+      "tolci-practice-chemistry": "TOLC-I 化学",
+      "tolci-practice-reading": "TOLC-I 阅读",
+      "tolci-mockexam": "TOLC-I 模考",
+      "tolci-mockexam-take": "TOLC-I 模考",
+      "tolci-vocab": "学术词汇本",
+      "tolci-progress": "TOLC-I 进度",
+      "tolci-tasks": "每日任务"
+    };
+    document.getElementById("pageTitle").textContent = titles[route] || "LearnIT";
+  },
+
+  // 渲染"我的"页面
+  async renderProfile(container) {
+    let userName = "学习者";
+    let userEmail = "";
+
+    if (window.FirebaseConfig.isConfigured()) {
+      const auth = window.FirebaseConfig.getAuth();
+      if (auth?.currentUser) {
+        userEmail = auth.currentUser.email || "";
+        userName = userEmail.split("@")[0];
+      }
+    } else {
+      const localUser = Utils.lsGet("currentUser");
+      if (localUser) {
+        userEmail = localUser.email || "";
+        userName = userEmail.split("@")[0];
+      }
+    }
+
+    // 获取学习统计
+    const allLogs = await window.IDB.getAll(window.IDB.STORES.studyLog);
+    const totalQuestions = allLogs.reduce((sum, log) => sum + (log.grammar||0) + (log.reading||0) + (log.listening||0) + (log.conjugation||0) + (log.prepositions||0) + (log.dictation||0), 0);
+    const totalFlashcards = allLogs.reduce((sum, log) => sum + (log.flashcards||0), 0);
+    const totalTime = allLogs.reduce((sum, log) => sum + (log.totalTime||0), 0);
+    const studyDays = allLogs.length;
+
+    // 获取错题数
+    const allMistakes = await window.IDB.getAll(window.IDB.STORES.mistakes);
+    const unresolvedMistakes = allMistakes.filter(m => !m.resolved).length;
+
+    container.innerHTML = `
+      <div class="container-narrow">
+        <!-- 用户信息卡片 -->
+        <div class="card anim-fade-in-up" style="margin-bottom:24px">
+          <div class="card-body" style="text-align:center;padding:32px">
+            <div style="width:80px;height:80px;border-radius:50%;background:var(--gradient-warm);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:36px;color:white;font-family:var(--font-serif);font-weight:700">
+              ${userName.charAt(0).toUpperCase()}
+            </div>
+            <h2 style="margin-bottom:4px">${Utils.escapeHtml(userName)}</h2>
+            <p class="text-muted" style="font-size:14px">${Utils.escapeHtml(userEmail)}</p>
+            <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+              <span class="badge badge-primary">B2 备考中</span>
+              <span class="badge badge-success">连续学习 ${studyDays} 天</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 学习统计 -->
+        <div class="anim-fade-in-up delay-1" style="margin-bottom:24px">
+          <h3 style="margin-bottom:16px;color:var(--color-primary-dark)">学习概览</h3>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+            <div class="card card-body" style="text-align:center;padding:20px">
+              <div style="font-size:32px;font-weight:700;color:var(--color-primary);font-family:var(--font-serif)">${totalQuestions}</div>
+              <div style="font-size:13px;color:var(--text-muted);margin-top:4px">总答题数</div>
+            </div>
+            <div class="card card-body" style="text-align:center;padding:20px">
+              <div style="font-size:32px;font-weight:700;color:var(--color-primary);font-family:var(--font-serif)">${totalFlashcards}</div>
+              <div style="font-size:13px;color:var(--text-muted);margin-top:4px">闪卡复习次数</div>
+            </div>
+            <div class="card card-body" style="text-align:center;padding:20px">
+              <div style="font-size:32px;font-weight:700;color:var(--color-primary);font-family:var(--font-serif)">${studyDays}</div>
+              <div style="font-size:13px;color:var(--text-muted);margin-top:4px">学习天数</div>
+            </div>
+            <div class="card card-body" style="text-align:center;padding:20px">
+              <div style="font-size:32px;font-weight:700;color:var(--color-primary);font-family:var(--font-serif)">${Utils.formatDuration(totalTime).split("小时")[0]}h</div>
+              <div style="font-size:13px;color:var(--text-muted);margin-top:4px">总学习时长</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 功能入口 -->
+        <div class="anim-fade-in-up delay-2">
+          <div class="list-item" onclick="App.navigate('settings')" style="cursor:pointer">
+            <div class="list-item-icon">⚙️</div>
+            <div class="list-item-content">
+              <div class="list-item-title">设置</div>
+              <div class="list-item-subtitle">API Key、通知、数据管理</div>
+            </div>
+            <span style="color:var(--text-muted)">›</span>
+          </div>
+          <div class="list-item" onclick="App.navigate('progress')" style="cursor:pointer">
+            <div class="list-item-icon">📊</div>
+            <div class="list-item-content">
+              <div class="list-item-title">学习进度详情</div>
+              <div class="list-item-subtitle">查看图表和统计</div>
+            </div>
+            <span style="color:var(--text-muted)">›</span>
+          </div>
+          <div class="list-item" onclick="App.navigate('mistakes')" style="cursor:pointer">
+            <div class="list-item-icon">📝</div>
+            <div class="list-item-content">
+              <div class="list-item-title">错题本</div>
+              <div class="list-item-subtitle">${unresolvedMistakes} 道未解决错题</div>
+            </div>
+            <span style="color:var(--text-muted)">›</span>
+          </div>
+          <div class="list-item" onclick="App.navigate('examtips')" style="cursor:pointer">
+            <div class="list-item-icon">💡</div>
+            <div class="list-item-content">
+              <div class="list-item-title">考试攻略</div>
+              <div class="list-item-subtitle">CILS · CELI · PLIDA 备考技巧</div>
+            </div>
+            <span style="color:var(--text-muted)">›</span>
+          </div>
+        </div>
+
+        <!-- 退出登录 -->
+        <div class="anim-fade-in-up delay-3" style="margin-top:24px">
+          <button class="btn btn-secondary" style="width:100%" onclick="App.logout()">退出登录</button>
+        </div>
+
+        <div style="text-align:center;padding:24px 0;color:var(--text-muted);font-size:12px">
+          <p>LearnIT v1.0 · 意大利语 B2 备考平台</p>
+        </div>
+      </div>
+    `;
+  },
+
+  // 退出登录
+  async logout() {
+    if (window.FirebaseConfig.isConfigured()) {
+      const auth = window.FirebaseConfig.getAuth();
+      await auth.signOut();
+    }
+    Utils.lsSet("currentUser", null);
+    window.location.href = "index.html";
+  },
+
+  // 切换侧边栏（移动端抽屉）
+  toggleSidebar(open) {
+    const isOpen = open !== undefined ? open : !document.body.classList.contains("sidebar-open");
+    document.body.classList.toggle("sidebar-open", isOpen);
+  },
+
+  // 注册 Service Worker
+  registerSW() {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js")
+        .then(reg => console.log("[SW] 注册成功"))
+        .catch(err => console.log("[SW] 注册失败:", err));
+    }
+  }
+};
+
+// 页面加载时初始化
+document.addEventListener("DOMContentLoaded", () => App.init());
+
+window.App = App;

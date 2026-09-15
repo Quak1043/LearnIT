@@ -1,0 +1,198 @@
+/* ============================================
+   动画系统
+   ============================================ */
+
+/* 进场动画 - 交错淡入上移 */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 正确反馈 - 绿色闪烁 */
+@keyframes correctFlash {
+  0%, 100% { background-color: transparent; }
+  30% { background-color: var(--color-success-bg); }
+  60% { background-color: var(--color-success-bg); }
+}
+
+@keyframes correctPulse {
+  0% { box-shadow: 0 0 0 0 rgba(91, 140, 90, 0.4); }
+  70% { box-shadow: 0 0 0 12px rgba(91, 140, 90, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(91, 140, 90, 0); }
+}
+
+/* 错误反馈 - 红色抖动 */
+@keyframes errorShake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-8px); }
+  30% { transform: translateX(8px); }
+  45% { transform: translateX(-6px); }
+  60% { transform: translateX(6px); }
+  75% { transform: translateX(-3px); }
+  90% { transform: translateX(3px); }
+}
+
+@keyframes errorFlash {
+  0%, 100% { background-color: transparent; }
+  30% { background-color: var(--color-error-bg); }
+  60% { background-color: var(--color-error-bg); }
+}
+
+/* 卡片翻转 */
+@keyframes flipIn {
+  from {
+    transform: rotateY(90deg);
+    opacity: 0;
+  }
+  to {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+}
+
+/* 进度条 */
+@keyframes progressFill {
+  from { width: 0; }
+}
+
+/* 脉动加载 */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* 旋转加载 */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 弹出 */
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.85) translateY(20px);
+  }
+  60% {
+    transform: scale(1.02) translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* 热力图色块入场 */
+@keyframes heatCellIn {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 应用动画类 */
+.anim-fade-in-up { animation: fadeInUp 0.5s ease forwards; }
+.anim-fade-in { animation: fadeIn 0.4s ease forwards; }
+.anim-scale-in { animation: scaleIn 0.3s ease forwards; }
+.anim-slide-right { animation: slideInRight 0.4s ease forwards; }
+.anim-slide-left { animation: slideInLeft 0.4s ease forwards; }
+.anim-pop-in { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+.anim-correct {
+  animation: correctFlash 0.6s ease, correctPulse 0.8s ease;
+}
+
+.anim-error {
+  animation: errorShake 0.5s ease, errorFlash 0.6s ease;
+}
+
+.anim-flip {
+  animation: flipIn 0.5s ease forwards;
+}
+
+.anim-spin {
+  animation: spin 0.8s linear infinite;
+}
+
+/* 初始隐藏（用于交错动画） */
+.anim-hidden {
+  opacity: 0;
+}
+
+/* 交错延迟工具类 */
+.delay-0 { animation-delay: 0ms; }
+.delay-1 { animation-delay: 60ms; }
+.delay-2 { animation-delay: 120ms; }
+.delay-3 { animation-delay: 180ms; }
+.delay-4 { animation-delay: 240ms; }
+.delay-5 { animation-delay: 300ms; }
+.delay-6 { animation-delay: 360ms; }
+.delay-7 { animation-delay: 420ms; }
+.delay-8 { animation-delay: 480ms; }
+.delay-9 { animation-delay: 540ms; }
+.delay-10 { animation-delay: 600ms; }
+.delay-11 { animation-delay: 660ms; }
+.delay-12 { animation-delay: 720ms; }
+
+/* 过渡效果 */
+.transition-all { transition: all var(--transition-base); }
+.transition-transform { transition: transform var(--transition-base); }
+.transition-shadow { transition: box-shadow var(--transition-base); }
+
+/* 减少动画偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

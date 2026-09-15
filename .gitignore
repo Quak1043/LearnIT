@@ -1,0 +1,9 @@
+node_modules/
+.vercel/
+.env
+.env.*
+LearnIT-app.zip
+.workbuddy/
+.DS_Store
+*.log
+npm-debug.log*

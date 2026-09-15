@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>LearnIT - 意大利语 B2 备考</title>
+  <meta name="description" content="覆盖 CILS、CELI、PLIDA 三套考试的意大利语 B2 全功能备考网站">
+  <meta name="theme-color" content="#A0522D">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='30' fill='%23A0522D'/><text x='96' y='120' font-family='serif' font-size='100' font-weight='bold' text-anchor='middle' fill='%23FFF8F0'>L</text></svg>">
+
+  <!-- 字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <!-- 样式 -->
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/polish.css">
+</head>
+<body>
+
+  <div class="auth-page">
+    <div class="auth-container">
+      <!-- Logo -->
+      <div class="auth-logo anim-fade-in-up">
+        <h1>LearnIT</h1>
+        <p>Impara l'italiano, supera il B2</p>
+      </div>
+
+      <!-- 认证卡片 -->
+      <div class="auth-card anim-fade-in-up delay-1">
+        <!-- 标签切换 -->
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-tab="login" onclick="AuthPage.switchTab('login')">登录</button>
+          <button class="auth-tab" data-tab="register" onclick="AuthPage.switchTab('register')">注册</button>
+          <button class="auth-tab" data-tab="reset" onclick="AuthPage.switchTab('reset')">找回密码</button>
+        </div>
+
+        <!-- 登录表单 -->
+        <form id="loginForm" class="auth-form" onsubmit="AuthPage.handleLogin(event)">
+          <div class="form-group">
+            <label class="input-label" for="loginEmail">邮箱</label>
+            <input type="email" id="loginEmail" class="input-field" placeholder="your@email.com" required>
+          </div>
+          <div class="form-group">
+            <label class="input-label" for="loginPassword">密码</label>
+            <input type="password" id="loginPassword" class="input-field" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" id="loginBtn">登录</button>
+        </form>
+
+        <!-- 注册表单 -->
+        <form id="registerForm" class="auth-form" style="display:none" onsubmit="AuthPage.handleRegister(event)">
+          <div class="form-group">
+            <label class="input-label" for="regEmail">邮箱</label>
+            <input type="email" id="regEmail" class="input-field" placeholder="your@email.com" required>
+          </div>
+          <div class="form-group">
+            <label class="input-label" for="regPassword">密码（至少6位）</label>
+            <input type="password" id="regPassword" class="input-field" placeholder="••••••••" minlength="6" required>
+          </div>
+          <div class="form-group">
+            <label class="input-label" for="regPassword2">确认密码</label>
+            <input type="password" id="regPassword2" class="input-field" placeholder="••••••••" minlength="6" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" id="registerBtn">注册</button>
+        </form>
+
+        <!-- 找回密码表单 -->
+        <form id="resetForm" class="auth-form" style="display:none" onsubmit="AuthPage.handleReset(event)">
+          <div class="form-group">
+            <label class="input-label" for="resetEmail">注册邮箱</label>
+            <input type="email" id="resetEmail" class="input-field" placeholder="your@email.com" required>
+          </div>
+          <button type="submit" class="btn btn-accent btn-lg" id="resetBtn">发送重置邮件</button>
+        </form>
+      </div>
+
+      <!-- 底部说明 -->
+      <div class="auth-footer">
+        <p>覆盖 CILS · CELI · PLIDA 三套考试体系</p>
+        <p style="margin-top:4px;font-size:12px;opacity:0.6">数据由 Firebase 安全加密存储</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 脚本 -->
+  <!-- Firebase SDK (compat 版，支持 file:// 直接双击打开) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils/storage.js"></script>
+  <script src="js/utils/helpers.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
