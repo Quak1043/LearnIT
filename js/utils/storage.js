@@ -113,6 +113,29 @@ async function idbClear(storeName) {
 }
 
 // ===== Firestore 操作封装 =====
+// 之前这里捕获异常后只 console.error，于是"规则写错了/根本没部署规则"时，
+// 界面照常能用（数据全落 IndexedDB），用户以为同步成功，其实一条都没上去。
+// 现在把 permission-denied 单独拎出来，记状态并在界面上说清楚。
+function isPermissionDenied(e) {
+  const code = String((e && (e.code || e.name)) || "");
+  const msg = (e && e.message) || "";
+  return code.includes("permission-denied") || code.includes("PERMISSION_DENIED") ||
+         /insufficient permissions/i.test(msg);
+}
+
+function noteSyncError(e) {
+  if (!isPermissionDenied(e)) return;
+  Storage._syncDenied = true;
+  if (Storage._syncDeniedNotified) return;
+  Storage._syncDeniedNotified = true;
+  console.error("[FS] Firestore 规则拒绝了本次读写。请部署 firestore.rules（firebase deploy --only firestore:rules），数据目前只存在本机。");
+  try {
+    if (window.Utils && window.Utils.toast) {
+      window.Utils.toast("云端同步被 Firestore 规则拒绝，数据暂时只保存在本机", "warning", 6000);
+    }
+  } catch (_) { /* 提示失败不影响主流程 */ }
+}
+
 async function fsGet(collectionPath, docId) {
   const db = window.FirebaseConfig.getDb();
   if (!db) return null;
@@ -122,6 +145,7 @@ async function fsGet(collectionPath, docId) {
     return snap.exists ? snap.data() : null;
   } catch (e) {
     console.error("[FS] 读取失败:", e);
+    noteSyncError(e);
     return null;
   }
 }
@@ -132,9 +156,11 @@ async function fsSet(collectionPath, docId, data) {
   try {
     const ref = db.doc(`${collectionPath}/${docId}`);
     await ref.set({ ...data, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+    Storage._syncDenied = false;
     return true;
   } catch (e) {
     console.error("[FS] 写入失败:", e);
+    noteSyncError(e);
     return false;
   }
 }
@@ -147,6 +173,7 @@ async function fsGetCollection(collectionPath) {
     return snap.docs.map(d => ({ id: d.id, ...d.data() }));
   } catch (e) {
     console.error("[FS] 读取集合失败:", e);
+    noteSyncError(e);
     return [];
   }
 }
@@ -155,6 +182,9 @@ async function fsGetCollection(collectionPath) {
 const Storage = {
   _uid: null,
   _online: navigator.onLine,
+  // Firestore 规则拒绝过读写？供界面提示用
+  _syncDenied: false,
+  _syncDeniedNotified: false,
 
   setUid(uid) {
     this._uid = uid;

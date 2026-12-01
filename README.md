@@ -65,7 +65,9 @@ php -S localhost:8000
 
 ### 3. 配置 Firebase（可选）
 
-在 `js/firebase-config.js` 中填入你的 Firebase 配置：
+两步：填配置 + **部署安全规则**。第二步不做，登录后所有数据只会留在本机。
+
+**a) 填配置**——在 `js/firebase-config.js` 里写入你的项目配置：
 
 ```javascript
 const firebaseConfig = {
@@ -78,13 +80,41 @@ const firebaseConfig = {
 };
 ```
 
+**b) 部署 Firestore 规则**——这是必须的。仓库根的 `firestore.rules` 只允许登录用户读写自己的
+`users/{uid}/**` 子树：
+
+```bash
+npm i -g firebase-tools
+firebase login
+firebase deploy --only firestore:rules
+```
+
+> ⚠️ 没部署规则时，Firestore 默认拒绝所有读写。应用不会崩，但数据只写在本机 IndexedDB，
+> 换设备就没了。设置页底部的「☁️ 云端同步」卡片会直接显示当前是"正常"还是"被规则拒绝"，
+> 旁边有「测试云端写入」按钮可以自检。
+
+**别把规则改成 `allow read, write: if true`**——那等于把所有人的学习记录公开在互联网上、
+且任何人可以删你的数据。
+
 ### 4. 配置 DeepSeek API（可选）
 
-在应用内设置页面填写 API Key，或在本地存储设置：
+AI 写作批改、口语评估、TOLC-I 错题讲解三处会调用 DeepSeek。两种方式，任选其一：
 
-```javascript
-localStorage.setItem('deepseek_api_key', 'sk-...');
+**方式一：部署 `api/ai.js`（推荐，Key 不出现在前端）**
+
+```bash
+vercel env add DEEPSEEK_API_KEY        # 你的 DeepSeek Key
+vercel env add API_PROXY_TOKEN         # 可选：自己编一个口令，挡住别人蹭你的额度
+vercel --prod
 ```
+
+部署后前端会自动走 `/api/ai`。如果设了 `API_PROXY_TOKEN`，必须到应用的
+**设置 → API 配置 → API 中转口令** 填同一个值，否则接口返回 401。
+
+**方式二：本地自己用（Key 存在浏览器里）**
+
+在应用内设置页填 DeepSeek Key，存在 `localStorage` 的 `deepseek_api_key`，
+直接连 DeepSeek。这只适合自己一台设备用，别在公开站点上这么干。
 
 ## ⚠️ 已知限制
 
@@ -95,6 +125,7 @@ localStorage.setItem('deepseek_api_key', 'sk-...');
 - **图表数据依赖答题时长**。做题速度曲线按每题耗时算，如果某次走了"跳转刷新"之类的非常规路径没记到时长，那个点会缺。
 - **音频是浏览器 TTS 合成**，不是真人录音，音色取决于系统装的语音包；"只播一遍"是前端限制，刷新页面可以重听。
 - **本地模式密码**用 PBKDF2-SHA256 加盐哈希保存在 localStorage（老版本 btoa 数据会在登录时自动升级）。这不是真正的账号体系，换浏览器/清缓存即丢，只适合自己一台设备用。
+- **云端同步要先部署 `firestore.rules`**。没部署时 Firestore 默认拒绝一切读写，应用会退回纯本地模式（数据在 IndexedDB，换设备不带走）；设置页的「云端同步」卡片会显示实际状态。
 - **AI 功能需要自备 API Key**，在设置页填 DeepSeek Key；也可以部署 `api/ai.js` 并把 Key 放在环境变量 `DEEPSEEK_API_KEY` 里。该接口没有登录鉴权，公开部署时请设置 `API_PROXY_TOKEN` 并只自用。
 - **TOLC-I 逻辑题库**有 77 道题，其中数字序列类题目以填空方式作答（匹配题和简答题的判分逻辑见 `js/modules/quiz-engine.js`）。
 - 前端没有构建步骤，也没有单元测试；`tests/` 下有一套 jsdom 冒烟脚本（30 条路由 + 12 项关键交互），跑法见 [tests/README.md](tests/README.md)。它只验证"不报错、不白屏"，不验证样式和数据正确性。

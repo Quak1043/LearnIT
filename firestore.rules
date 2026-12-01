@@ -1,0 +1,26 @@
+rules_version = '2';
+
+// LearnIT 的 Firestore 数据全在 users/{uid}/{storeName}/{docId} 下面
+// （见 js/utils/storage.js 的 fsGet / fsSet / fsGetCollection / delete）。
+//
+// 唯一规则：登录用户只能读写自己那棵子树。
+// 之前这里没有规则文件，控制台里是"生产模式"的默认 deny-all，
+// 结果是登录成功也同步不了；如果谁图省事改成 allow read, write: if true，
+// 任何人都能拿 projectId 遍历 /users 读走所有用户的记录。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 两级都写：users/{uid} 本身，以及它下面的 {store}/{doc}
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      match /{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // 其它路径一律拒绝，别让将来有人往顶层随手建集合
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

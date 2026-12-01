@@ -28,6 +28,17 @@ const SettingsModule = {
 
         <div class="card anim-fade-in-up delay-3" style="margin-bottom:16px">
           <div class="card-body">
+            <h4 style="margin-bottom:16px">☁️ 云端同步</h4>
+            <div id="syncStatus" style="font-size:13px;line-height:1.9"></div>
+            <p style="font-size:12px;color:var(--text-muted);margin:8px 0 10px">
+              未配置 Firebase 或规则不允许时，所有数据只写在本机 IndexedDB，换设备不带走。
+            </p>
+            <button class="btn btn-secondary btn-sm" onclick="SettingsModule.testSync()">测试云端写入</button>
+          </div>
+        </div>
+
+        <div class="card anim-fade-in-up delay-3" style="margin-bottom:16px">
+          <div class="card-body">
             <h4 style="margin-bottom:16px">🔔 通知设置</h4>
             <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border-color)">
               <div>
@@ -152,6 +163,8 @@ const SettingsModule = {
       document.getElementById("apiProxyToken").value = proxyToken;
     }
 
+    this.renderSyncStatus();
+
     // 加载设置
     const settings = window.Utils.lsGet("app_settings") || {};
     
@@ -177,6 +190,60 @@ const SettingsModule = {
     if (proxyToken) window.Utils.lsSet("api_proxy_token", proxyToken);
     else window.localStorage.removeItem("api_proxy_token");
     alert("已保存！");
+  },
+
+  renderSyncStatus() {
+    const el = document.getElementById("syncStatus");
+    if (!el) return;
+    const configured = window.FirebaseConfig && window.FirebaseConfig.isConfigured();
+    const uid = window.Storage && window.Storage._uid;
+    const denied = window.Storage && window.Storage._syncDenied;
+
+    const dot = (ok) => ok
+      ? '<span style="color:var(--color-success,#2E7D32)">●</span>'
+      : '<span style="color:var(--text-muted)">●</span>';
+
+    let rows = "";
+    rows += `<div>${dot(configured)} Firebase 配置：${configured ? "已配置" : "未配置（本地模式）"}</div>`;
+    rows += `<div>${dot(!!uid)} 登录状态：${uid ? "已登录" : "未登录"}</div>`;
+    rows += `<div>${dot(configured && !!uid && !denied)} 读写权限：${
+      !configured ? "不适用" : denied ? '<span style="color:var(--color-error)">被 Firestore 规则拒绝</span>' : "正常"
+    }</div>`;
+
+    if (denied) {
+      rows += `<div style="margin-top:8px;font-size:12px;color:var(--color-error);line-height:1.7">
+        规则拒绝了读写，数据目前只存在本机。<br>
+        修复：在项目里执行 <code>firebase deploy --only firestore:rules</code>（规则文件是仓库根的
+        <code>firestore.rules</code>）。
+      </div>`;
+    }
+    el.innerHTML = rows;
+  },
+
+  async testSync() {
+    const uid = window.Storage && window.Storage._uid;
+    if (!window.FirebaseConfig || !window.FirebaseConfig.isConfigured()) {
+      window.Utils.toast("Firebase 未配置，当前是纯本地模式", "warning");
+      return;
+    }
+    if (!uid) {
+      window.Utils.toast("还没登录，无法测试云端写入", "warning");
+      return;
+    }
+    window.Utils.toast("正在测试云端写入...", "info");
+    const key = "_conn_test";
+    const payload = { id: key, ts: Date.now() };
+    try {
+      await window.Storage.set("settings", key, payload);
+      if (window.Storage._syncDenied) {
+        window.Utils.toast("云端写入被 Firestore 规则拒绝，请部署 firestore.rules", "error", 6000);
+      } else {
+        window.Utils.toast("云端写入成功，同步链路正常", "success");
+      }
+    } catch (e) {
+      window.Utils.toast("测试失败：" + (e && e.message ? e.message : e), "error", 6000);
+    }
+    this.renderSyncStatus();
   },
 
   toggleSetting(key) {
