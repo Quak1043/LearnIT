@@ -11,3 +11,4 @@ npm-debug.log*
 # 冒烟测试的依赖
 node_modules/
 package-lock.json
+.firebase/

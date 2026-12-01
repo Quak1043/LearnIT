@@ -132,17 +132,45 @@ vercel --prod
 
 ## 📦 部署
 
-### Vercel 部署
+> 线上实例：**<https://learnit-3008e.web.app>**（Firebase Hosting，已部署 Firestore 规则）
+
+纯静态站，没有构建步骤，任何静态托管都能跑。区别只在 `/api/ai` 这个 Serverless 函数谁能跑。
+
+### Firebase Hosting（当前使用）
 
 ```bash
-# 安装 Vercel CLI
-npm i -g vercel
+npm i -g firebase-tools
+firebase login
+firebase deploy --only hosting                       # 发布站点
+firebase deploy --only firestore:rules               # 发布安全规则
+```
 
-# 部署
+`firebase.json` 里已配好 `hosting.public = "."`，并排除了 `tests/`、`api/`、`*.rules` 等文件。
+
+**注意**：Firebase Hosting 不跑 Node 函数，`/api/ai` 会 404。要么另在 Vercel 部署这个函数，
+要么在应用设置页填自己的 DeepSeek Key（走前端直连）。
+
+### Vercel 部署（要 AI 中转就用这个）
+
+```bash
+npm i -g vercel
+vercel env add DEEPSEEK_API_KEY
 vercel --prod
 ```
 
-或连接 GitHub 仓库自动部署。
+只有 Vercel / Netlify 会执行 `api/ai.js`，Key 才不用暴露在前端。
+
+### Netlify 部署
+
+1. 将代码推送到 GitHub
+2. 在 Netlify 导入项目
+3. 构建命令留空
+4. 发布目录选择 `/`
+
+### 自定义域名
+
+在对应控制台添加域名即可。用 Firebase 认证的话，记得把新域名加进
+Firebase 控制台 → Authentication → Settings → 已获授权的域。
 
 ### Netlify 部署
 
@@ -173,7 +201,11 @@ LearnIT/
 ├── offline.html          # 离线兜底页
 ├── manifest.json         # PWA 配置
 ├── service-worker.js     # PWA 离线缓存
-├── vercel.json           # 缓存头配置
+├── vercel.json           # Vercel 缓存头配置
+├── firebase.json         # Firebase Hosting + Firestore 配置
+├── firestore.rules       # Firestore 安全规则（只能读写自己的 users/{uid}）
+├── firestore.indexes.json
+├── .firebaserc
 ├── api/
 │   └── ai.js             # DeepSeek 中转（Serverless，可选）
 ├── css/
@@ -221,7 +253,7 @@ LearnIT/
 - **AI**: DeepSeek API
 - **图表**: Chart.js
 - **语音**: Web Speech API (TTS)
-- **部署**: Vercel / Netlify
+- **部署**: Firebase Hosting（线上）/ Vercel / Netlify
 
 ## 📄 许可证
 
