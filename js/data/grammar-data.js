@@ -13,7 +13,7 @@ window.GrammarData = {
       nameIt: "Congiuntivo",
       icon: "🎭",
       description: "虚拟式现在时、未完成时、过去时与愈过去时，用于表达主观态度、意见、情感、怀疑与假设。",
-      questionCount: 20
+      questionCount: 37
     },
     {
       id: "passato_remoto",
@@ -326,7 +326,7 @@ window.GrammarData = {
         category: "congiuntivo",
         type: "choice",
         question: "Benché ___ , uscì lo stesso. (piovere)",
-        options: ["piovesse", "piovesse stato", "piovesse", "piove"],
+        options: ["piovesse", "fosse piovuto", "pioveva", "piove"],
         correct: 0,
         explanation: "benché（虽然，尽管）+ congiuntivo imperfetto，表过去让步。piovere 虚拟式未完成时为 piovesse。注意：benché 不与 semplice 结合使用。",
         grammarPoint: "congiuntivo_imperfetto",
@@ -344,18 +344,18 @@ window.GrammarData = {
         tip: "Se + congiuntivo imperfetto → 非现实条件句，表不可能或不太可能的情况。"
       },
       {
-        id: "cg_21",
+        id: "cg_26",
         category: "congiuntivo",
         type: "choice",
         question: "Bisogna che tu ___ subito dal medico. (andare)",
-        options: ["vai", "vada", "andavi", "vada"],
+        options: ["vai", "vada", "andavi", "andrai"],
         correct: 1,
         explanation: "bisogna che 是无人称句，后接虚拟式现在时。andare 第三人称单数虚拟式现在时为 vada。",
         grammarPoint: "congiuntivo_presente",
         tip: "bisogna, occorre, è necessario 等无人称表达 + che + congiuntivo presente。"
       },
       {
-        id: "cg_22",
+        id: "cg_27",
         category: "congiuntivo",
         type: "fill",
         question: "Non è che io non lo ___ , ma non ho tempo. (capire)",
@@ -365,18 +365,18 @@ window.GrammarData = {
         tip: "Non è che... non + congiuntivo 表婉转否定，类似于英语 It's not that...。"
       },
       {
-        id: "cg_23",
+        id: "cg_28",
         category: "congiuntivo",
         type: "choice",
         question: "Senza che tu lo ___, lo sapevo già. (sapere)",
-        options: ["sapevi", "sapessi", "sapessi", "sai"],
-        correct: 2,
+        options: ["sapevi", "sapessi", "sapesti", "sai"],
+        correct: 1,
         explanation: "senza che + congiuntivo 表「没有...就...」。虚拟式未完成时表同时的假设/非现实。",
         grammarPoint: "congiuntivo_imperfetto",
         tip: "senza che + congiuntivo imperfetto 表示与主句动作同时发生但未发生的情况。"
       },
       {
-        id: "cg_24",
+        id: "cg_29",
         category: "congiuntivo",
         type: "fill",
         question: "Chiunque ___ , non aprire la porta. (suonare)",
@@ -386,7 +386,7 @@ window.GrammarData = {
         tip: "chiunque, dovunque, comunque, qualunque 后用 congiuntivo presente。"
       },
       {
-        id: "cg_25",
+        id: "cg_30",
         category: "congiuntivo",
         type: "choice",
         question: "Avrei voluto che lui ___ più attento. (essere)",
@@ -395,6 +395,76 @@ window.GrammarData = {
         explanation: "avrei voluto（过去式希望）后接虚拟式未完成时，表与现在事实相反的愿望。essere 虚拟式未完成时为 fosse。",
         grammarPoint: "congiuntivo_imperfetto",
         tip: "volere/bisognare 的过去式 + congiuntivo imperfetto，表与现在相反的愿望。"
+      },
+      {
+        id: "cg_31",
+        category: "congiuntivo",
+        type: "fill",
+        question: "Credevo che loro ____ già partiti quando sono arrivato.",
+        correct: "fossero",
+        explanation: "主句 Credevo 是过去时，从句动作在之前发生，需要用虚拟式愈过去时。essere 的虚拟式愈过去时复数第三人称为 fossero。",
+        grammarPoint: "trapassato_prossimo",
+        tip: "虚拟式愈过去时与过去条件句属 B2 高频考点，注意主句时态与从句时态的呼应。"
+      },
+      {
+        id: "cg_32",
+        category: "congiuntivo",
+        type: "fill",
+        question: "Se ____ tempo, ti avrei aiutato.",
+        correct: "avessi",
+        explanation: "非现实过去条件句：se 从句用虚拟式愈过去时 avessi，主句用条件式过去时 avrei。",
+        grammarPoint: "periodo_ipotetico_irreale",
+        tip: "虚拟式愈过去时与过去条件句属 B2 高频考点，注意主句时态与从句时态的呼应。"
+      },
+      {
+        id: "cg_33",
+        category: "congiuntivo",
+        type: "fill",
+        question: "Non pensavo che Maria ____ già letto quel libro.",
+        correct: "avesse",
+        explanation: "主句为过去时，从句动作在之前完成，用虚拟式愈过去时。avere 第三人称单数为 avesse。",
+        grammarPoint: "trapassato_prossimo",
+        tip: "虚拟式愈过去时与过去条件句属 B2 高频考点，注意主句时态与从句时态的呼应。"
+      },
+      {
+        id: "cg_34",
+        category: "congiuntivo",
+        type: "fill",
+        question: "Speravo che voi ____ venire alla mia festa.",
+        correct: "foste",
+        explanation: "主句 Speravo 为过去时，从句用虚拟式愈过去时。复数第二人称用 foste。",
+        grammarPoint: "trapassato_prossimo",
+        tip: "虚拟式愈过去时与过去条件句属 B2 高频考点，注意主句时态与从句时态的呼应。"
+      },
+      {
+        id: "cg_35",
+        category: "congiuntivo",
+        type: "fill",
+        question: "Se non ____ piovuto, saremmo andati al mare.",
+        correct: "fosse",
+        explanation: "非现实过去条件句，se 从句用虚拟式愈过去时。天气动词 piovere 用 essere：fosse piovuto。",
+        grammarPoint: "periodo_ipotetico_irreale",
+        tip: "虚拟式愈过去时与过去条件句属 B2 高频考点，注意主句时态与从句时态的呼应。"
+      },
+      {
+        id: "cg_36",
+        category: "congiuntivo",
+        type: "fill",
+        question: "Mi sembrava strano che lui non ____ risposto al mio messaggio.",
+        correct: "avesse",
+        explanation: "主句过去时 + 从句动作在其之前，用虚拟式愈过去时。rispondere 用 avere：avesse risposto。",
+        grammarPoint: "trapassato_prossimo",
+        tip: "虚拟式愈过去时与过去条件句属 B2 高频考点，注意主句时态与从句时态的呼应。"
+      },
+      {
+        id: "cg_37",
+        category: "congiuntivo",
+        type: "fill",
+        question: "Benché ____ già mangiato, aveva ancora fame.",
+        correct: "avesse",
+        explanation: "benché 引导让步从句，必须用虚拟式；过去语境用虚拟式愈过去时 avesse mangiato。",
+        grammarPoint: "congiuntivo_trapassato",
+        tip: "虚拟式愈过去时与过去条件句属 B2 高频考点，注意主句时态与从句时态的呼应。"
       }
     ],
 
@@ -573,7 +643,7 @@ window.GrammarData = {
         category: "passato_remoto",
         type: "choice",
         question: "La guerra ___ nel 1918. (finire)",
-        options: ["finiva", "è finita", "finì", "finiva"],
+        options: ["finiva", "è finita", "finì", "finirebbe"],
         correct: 2,
         explanation: "历史年份用远过去时。finire 远过去时第三人称单数为 finì。",
         grammarPoint: "passato_remoto_regolare",
@@ -1841,11 +1911,11 @@ window.GrammarData = {
         category: "trapassato",
         type: "choice",
         question: "Prima che tu ___, avevo finito tutto. (arrivare)",
-        options: ["arrivavi", "arrivassi", "arrivasti", "arrivavi"],
-        correct: 0,
-        explanation: "prima che + congiuntivo，但此处描述事实用 trapassato：arrivavi → era arrivato。",
-        grammarPoint: "trapassato_prossimo",
-        tip: "prima che 后可用 trapassato 表「之前已完成」。"
+        options: ["arrivavi", "arrivassi", "arrivasti", "sarai arrivato"],
+        correct: 1,
+        explanation: "prima che（在…之前）后必须用虚拟式。arrivare 虚拟式未完成时第二人称单数为 arrivassi。",
+        grammarPoint: "congiuntivo_imperfetto",
+        tip: "prima che + congiuntivo（虚拟式常用未完成时）。"
       },
       {
         id: "tp_17",
@@ -1862,7 +1932,7 @@ window.GrammarData = {
         category: "trapassato",
         type: "choice",
         question: "Quando ho aperto la porta, il gatto ___. (scappare)",
-        options: ["scappava", "è scappato", "era scappato", "scappava"],
+        options: ["scappava", "è scappato", "era scappato", "fuggiva"],
         correct: 2,
         explanation: "scappare 用 essere，愈过去时：era + scappato。",
         grammarPoint: "trapassato_prossimo",
@@ -1973,65 +2043,6 @@ window.GrammarData = {
       ]
     },
 
-    // ====== 新增：虚拟式愈过去时练习题 (来源：CILS/CELI B2 真题) ======
-    congiuntivo_trapassato_esercizi: [
-      {
-        id: "ct_new_001",
-        category: "congiuntivo_trapassato",
-        question: "Credevo che loro ____ già partiti quando sono arrivato.",
-        answer: "fossero",
-        options: ["fossero", "erano", "furono", "sarebbero"],
-        tip: "主句Credevo是过去时，从句动作在之前发生，需要用虚拟式愈过去时。essere的虚拟式愈过去时：fossi, fossi, fosse, fossimo, foste, fossero。复数第三人称用fossero。"
-      },
-      {
-        id: "ct_new_002",
-        category: "congiuntivo_trapassato",
-        question: "Se ____ tempo, ti avrei aiutato.",
-        answer: "avessi",
-        options: ["avessi", "avevi", "avesti", "avevi avuto"],
-        tip: "这是非现实过去条件句。se从句用虚拟式愈过去时avessi，主句用条件式过去时avrei。意思是'如果你有时间的话，我就帮助你了（但实际上你没有时间）'。"
-      },
-      {
-        id: "ct_new_003",
-        category: "congiuntivo_trapassato",
-        question: "Non pensavo che Maria ____ già letto quel libro.",
-        answer: "avesse",
-        options: ["avesse", "aveva", "ebbe", "aveva letto"],
-        tip: "主句过去时Non pensavo，从句动作在之前完成，用虚拟式愈过去时。avere的虚拟式愈过去时：avessi, avessi, avesse, avessimo, aveste, avessero。"
-      },
-      {
-        id: "ct_new_004",
-        category: "congiuntivo_trapassato",
-        question: "Speravo che voi ____ venire alla mia festa.",
-        answer: "foste",
-        options: ["foste", "eravate", "foste venuti", "sarete venuti"],
-        tip: "主句过去时Speravo，从句用虚拟式愈过去时。复数第二人称用foste。注意：如果是'希望你们已经来过了'用aveste venuto。"
-      },
-      {
-        id: "ct_new_005",
-        category: "congiuntivo_trapassato",
-        question: "Se non ____ piovuto, saremmo andati al mare.",
-        answer: "avesse",
-        options: ["avesse", "piovesse", "pioveva", "piovve"],
-        tip: "非现实过去条件句，se从句用虚拟式愈过去时avesse，主句用条件式过去时saremmo andati。天气动词piovere用essere助动词，变位为fosse piovuto。"
-      },
-      {
-        id: "ct_new_006",
-        category: "congiuntivo_trapassato",
-        question: "Mi sembrava strano che lui non ____ risposto al mio messaggio.",
-        answer: "avesse",
-        options: ["avesse", "aveva", "ebbe", "avesse risposto"],
-        tip: "主句过去时Mi sembrava，从句用虚拟式愈过去时表示'没有回复'这个动作在主句动作之前。Rispondere是及物动词，用avere。"
-      },
-      {
-        id: "ct_new_007",
-        category: "congiuntivo_trapassato",
-        question: "Benché ____ già mangiato, aveva ancora fame.",
-        answer: "avesse",
-        options: ["avesse", "aveva", "ebbe", "avesse mangiato"],
-        tip: "Benché(尽管)后接虚拟式。这里是过去时态，用虚拟式愈过去时avesse表示'尽管已经吃过'。"
-      }
-    ],
 
     congiuntivo_trapassato: {
       title: "虚拟式愈过去时 (Congiuntivo trapassato)",

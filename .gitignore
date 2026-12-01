@@ -7,3 +7,7 @@ LearnIT-app.zip
 .DS_Store
 *.log
 npm-debug.log*
+
+# 冒烟测试的依赖
+node_modules/
+package-lock.json

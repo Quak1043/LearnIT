@@ -1,0 +1,15 @@
+{
+  "name": "learnit-smoke-tests",
+  "private": true,
+  "type": "module",
+  "description": "jsdom 冒烟测试：把 app.html 的全部脚本内联进虚拟 DOM，跑一遍所有路由和关键交互。不参与部署。",
+  "scripts": {
+    "smoke": "node smoke.mjs",
+    "interact": "node interact.mjs",
+    "test": "node smoke.mjs && node interact.mjs"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.2",
+    "jsdom": "^31.0.1"
+  }
+}

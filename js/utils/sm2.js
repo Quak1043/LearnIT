@@ -26,7 +26,8 @@ const SM2 = {
       ease: 2.5,          // 难度系数（初始 2.5）
       interval: 0,        // 当前间隔（天）
       repetitions: 0,     // 已复习次数
-      dueDate: Date.now(),// 下次到期时间
+      // 新卡不该一创建就"到期"：给 1 天缓冲，否则"待复习"和"新卡片"统计会重叠
+      dueDate: Date.now() + 24 * 60 * 60 * 1000, // 下次到期时间
       lastReview: null    // 上次复习时间
     };
   },
@@ -104,9 +105,10 @@ const SM2 = {
     return cards.filter(card => card.dueDate <= now);
   },
 
-  // 获取新卡片（未复习过的）
+  // 获取新卡片（从未复习过的）
+  // 用 lastReview 判断：AGAIN 会把 repetitions 归零，用 repetitions===0 会把旧卡误判成新卡
   getNewCards(cards) {
-    return cards.filter(card => card.repetitions === 0);
+    return cards.filter(card => !card.lastReview);
   },
 
   // 格式化间隔显示

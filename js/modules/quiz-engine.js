@@ -15,6 +15,7 @@ const QuizEngine = {
    */
   async start(container, questions, options = {}) {
     this._container = container;
+    this._originalQuestions = questions;
     this._questions = Utils.shuffle(questions);
     this._currentIndex = 0;
     this._correctCount = 0;
@@ -22,11 +23,14 @@ const QuizEngine = {
     this._options = options;
     this._startTime = Date.now();
     this._questionStartTime = Date.now();
+    // 清掉上一组遗留的解释定时器：答题后 600ms 内切页，旧定时器会在新页面上乱写 DOM
+    if (this._explainTimer) { clearTimeout(this._explainTimer); this._explainTimer = null; }
 
     this.renderQuestion();
   },
 
   renderQuestion() {
+    if (this._explainTimer) { clearTimeout(this._explainTimer); this._explainTimer = null; }
     const q = this._questions[this._currentIndex];
     const total = this._questions.length;
     const current = this._currentIndex + 1;
@@ -47,7 +51,7 @@ const QuizEngine = {
           <!-- 题目卡片 -->
           <div class="quiz-card anim-fade-in-up" id="quizCard">
             <div class="quiz-question">
-              ${q.question.replace(/\n/g, '<br>')}
+              ${Utils.escapeHtml(q.question).replace(/\n/g, '<br>')}
             </div>
             ${this.renderOptions(q)}
           </div>
@@ -58,8 +62,8 @@ const QuizEngine = {
       </div>
     `;
 
-    // 绑定选项事件
-    if (q.type === "fill" || q.type === "short") {
+    // 绑定选项事件（fill / short / match 都是输入型，走 handleAnswer）
+    if (q.type === "fill" || q.type === "short" || q.type === "match") {
       const input = this._container.querySelector("#fillInput");
       if (input) {
         input.addEventListener("keypress", (e) => {
@@ -117,9 +121,10 @@ const QuizEngine = {
 
     // 默认选择题
     const letters = ["A", "B", "C", "D", "E"];
+    const opts = Array.isArray(q.options) ? q.options : [];
     return `
       <div class="quiz-options">
-        ${q.options.map((opt, i) => `
+        ${opts.map((opt, i) => `
           <button class="quiz-option" data-index="${i}">
             <span class="quiz-option-letter">${letters[i]}</span>
             <span>${Utils.escapeHtml(opt)}</span>
@@ -176,16 +181,23 @@ const QuizEngine = {
       timeSpent: Math.round((Date.now() - this._questionStartTime) / 1000)
     });
 
+    // 音效反馈（设置里"音效反馈"打开时才响）
+    Utils.playFeedback(isCorrect);
+
     if (isCorrect) {
       this._correctCount++;
     } else {
+      // truefalse 没有 options 数组，错题本里要写 Vero/Falso 而不是 0/1
+      const label = i => q.type === "truefalse"
+        ? (i === 0 ? "Vero（正确）" : "Falso（错误）")
+        : (q.options ? q.options[i] : String(i));
       // 添加到错题本
       Utils.addMistake({
         module: this._options.module || "unknown",
         topic: q.topic || q.grammarPoint || "",
         question: q.question,
-        userAnswer: q.options ? q.options[selectedIndex] : String(selectedIndex),
-        correctAnswer: q.options ? q.options[correctIndex] : String(correctIndex),
+        userAnswer: label(selectedIndex),
+        correctAnswer: label(correctIndex),
         explanation: q.explanation || ""
       });
     }
@@ -194,7 +206,8 @@ const QuizEngine = {
     Utils.recordStudyLog(this._options.module, 1, this._answers[this._answers.length - 1].timeSpent, isCorrect ? 1 : 0);
 
     // 显示解释
-    setTimeout(() => {
+    this._explainTimer = setTimeout(() => {
+      this._explainTimer = null;
       this.showExplanation(q, isCorrect, correctIndex, selectedIndex);
     }, 600);
   },
@@ -203,16 +216,34 @@ const QuizEngine = {
     const input = this._container.querySelector("#fillInput");
     const userAnswer = input ? input.value.trim() : "";
     let isCorrect = false;
+    let expectedAnswer = "";
 
     if (q.type === "fill") {
-      isCorrect = userAnswer.toLowerCase() === String(q.correct).toLowerCase();
+      // 数据层字段不统一：语法用 correct，听力用 answer
+      const expected = q.correct !== undefined ? q.correct : q.answer;
+      expectedAnswer = String(expected === undefined ? "" : expected);
+      isCorrect = userAnswer.toLowerCase() === expectedAnswer.toLowerCase();
     } else if (q.type === "short") {
-      // 简答题：检查关键词
+      // 简答题优先比对参考答案（字段名不统一：多数是 sampleAnswer，个别题只有 answer），
+      // 都没有时才退回关键词。原来只认 keywords，而阅读的 18 道简答全都没有 keywords，
+      // 等于写什么都判错。
+      const sample = q.sampleAnswer || q.answer;
       const keywords = q.keywords || [];
-      isCorrect = keywords.some(k => userAnswer.toLowerCase().includes(k.toLowerCase()));
+      if (sample) {
+        expectedAnswer = sample;
+        isCorrect = Utils.compareTexts(sample, userAnswer).score >= 60;
+      } else if (keywords.length) {
+        expectedAnswer = keywords.join(" / ");
+        isCorrect = keywords.some(k => userAnswer.toLowerCase().includes(k.toLowerCase()));
+      } else {
+        // 连参考答案都没有：有内容就算过，别把对的判成错的
+        expectedAnswer = "（参考答案缺失）";
+        isCorrect = userAnswer.length > 0;
+      }
     } else if (q.type === "match") {
       const selects = this._container.querySelectorAll(".match-select");
-      isCorrect = true;
+      expectedAnswer = (q.correct || []).join(",");
+      isCorrect = selects.length > 0;
       selects.forEach((sel, i) => {
         if (parseInt(sel.value) !== q.correct[i]) isCorrect = false;
       });
@@ -220,14 +251,26 @@ const QuizEngine = {
       return; // handled by handleChoice
     }
 
-    input.disabled = true;
+    if (input) {
+      input.disabled = true;
+      input.classList.add(isCorrect ? "correct" : "incorrect");
+    }
     const submitBtn = this._container.querySelector("#submitFillBtn");
     if (submitBtn) submitBtn.disabled = true;
 
-    input.classList.add(isCorrect ? "correct" : "incorrect");
-
     const card = this._container.querySelector("#quizCard");
-    card.classList.add(isCorrect ? "anim-correct" : "anim-error");
+    if (card) card.classList.add(isCorrect ? "anim-correct" : "anim-error");
+
+    // 记录答案，否则本轮明细里没有这道题
+    this._answers.push({
+      questionId: q.id,
+      selected: userAnswer,
+      correct: expectedAnswer,
+      isCorrect,
+      timeSpent: Math.round((Date.now() - this._questionStartTime) / 1000)
+    });
+
+    Utils.playFeedback(isCorrect);
 
     if (!isCorrect) {
       Utils.addMistake({
@@ -235,7 +278,7 @@ const QuizEngine = {
         topic: q.topic || "",
         question: q.question,
         userAnswer: userAnswer,
-        correctAnswer: q.type === "fill" ? q.correct : (q.sampleAnswer || ""),
+        correctAnswer: expectedAnswer,
         explanation: q.explanation || ""
       });
     } else {
@@ -244,13 +287,16 @@ const QuizEngine = {
 
     Utils.recordStudyLog(this._options.module, 1, Math.round((Date.now() - this._questionStartTime) / 1000), isCorrect ? 1 : 0);
 
-    setTimeout(() => {
+    this._explainTimer = setTimeout(() => {
+      this._explainTimer = null;
       this.showExplanation(q, isCorrect);
     }, 600);
   },
 
   showExplanation(q, isCorrect, correctIndex, selectedIndex) {
-    const area = this._container.querySelector("#explanationArea");
+    const area = this._container && this._container.querySelector("#explanationArea");
+    // 答题后 600ms 内切页时容器已被别的模块重渲染，#explanationArea 已不存在
+    if (!area) return;
     let html = "";
 
     if (q.explanation) {
@@ -287,7 +333,7 @@ const QuizEngine = {
     `;
 
     area.innerHTML = html;
-    area.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (area.scrollIntoView) area.scrollIntoView({ behavior: "smooth", block: "nearest" });
   },
 
   nextQuestion() {
@@ -325,7 +371,7 @@ const QuizEngine = {
 
           <div style="display:flex;gap:12px;justify-content:center">
             <button class="btn btn-primary" onclick="App.goBack()">返回</button>
-            <button class="btn btn-secondary" onclick="QuizEngine.start(QuizEngine._container, QuizEngine._questions, QuizEngine._options)">再来一组</button>
+            <button class="btn btn-secondary" onclick="QuizEngine.start(QuizEngine._container, QuizEngine._originalQuestions, QuizEngine._options)">再来一组</button>
           </div>
         </div>
       </div>

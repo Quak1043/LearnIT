@@ -69,7 +69,7 @@ const ListeningModule = {
               </div>
             </div>
           </div>
-          <p style="font-size:var(--fs-xs);color:var(--text-muted);margin-top:12px;text-align:center">⚠️ 模拟考试时只播放一遍，请仔细听</p>
+          <p style="font-size:var(--fs-xs);color:var(--text-muted);margin-top:12px;text-align:center">⚠️ 音频只播放一遍，请仔细听</p>
         </div>
 
         <div id="listeningQuestions" style="display:none" class="anim-fade-in-up delay-2">
@@ -83,6 +83,12 @@ const ListeningModule = {
     const passage = this._currentPassage;
     if (!passage) return;
 
+    // 页面上写着"只播放一遍"，原来 onend 又把按钮解禁了，等于无限重播；这里真的执行一次限制
+    if (this._hasPlayed) {
+      Utils.toast("本段音频只播放一遍，请重新进入这篇练习", "warning");
+      return;
+    }
+
     const playBtn = document.getElementById("playBtn");
     playBtn.disabled = true;
 
@@ -91,7 +97,8 @@ const ListeningModule = {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(passage.transcript);
       utterance.lang = "it-IT";
-      utterance.rate = 0.95;
+      // 语速跟设置里的"TTS 语音速度"走，没设置过保持原来的 0.95
+      utterance.rate = Number(Utils.setting("ttsSpeed", 0.95)) || 0.95;
       utterance.pitch = 1;
 
       // 尝试找到意大利语语音
@@ -124,7 +131,7 @@ const ListeningModule = {
           badge.textContent = "已播放";
           badge.className = "badge badge-success";
         }
-        playBtn.disabled = false;
+        // 保持禁用，兑现"只播放一遍"
         playBtn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
 
         document.getElementById("listeningQuestions").style.display = "block";

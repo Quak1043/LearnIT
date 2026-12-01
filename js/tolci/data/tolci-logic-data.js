@@ -801,7 +801,7 @@ window.TolciLogicData = {
     {
       id: "logic_075",
       topic: "number_sequences",
-      "question: "Qual è il numero mancante: 1, 1, 2, 3, 5, 8, ?, 21, 34",
+      question: "Qual è il numero mancante: 1, 1, 2, 3, 5, 8, ?, 21, 34",
       options: ["11", "12", "13", "14", "15"],
       correct: 2,
       explanation: "这是斐波那契数列，每个数是前两个数之和。1+1=2, 1+2=3, 2+3=5, 3+5=8, 5+8=13, 8+13=21, 13+21=34。所以缺失的是13。",

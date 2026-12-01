@@ -31,7 +31,7 @@ const CultureModule = {
     grid.innerHTML = this.articles.map((article, i) => `
       <div class="module-card anim-hidden" style="animation-delay:${(i+1)*60}ms" onclick="CultureModule.readArticle('${article.id}')">
         <div class="module-card-icon">${this.getCategoryIcon(article.category)}</div>
-        <h3>${article.title}</h3>
+        <h3>${Utils.escapeHtml(article.title)}</h3>
         <p>${article.category}</p>
         <div class="module-card-meta">
           <span class="badge badge-primary">${article.questions.length} 题</span>
@@ -75,14 +75,14 @@ const CultureModule = {
 
         <div class="card anim-fade-in-up" style="margin-bottom:24px">
           <div class="card-body">
-            <h2 style="margin-bottom:8px">${this.currentArticle.title}</h2>
+            <h2 style="margin-bottom:8px">${Utils.escapeHtml(this.currentArticle.title)}</h2>
             <span class="badge badge-primary">${this.currentArticle.category}</span>
           </div>
         </div>
 
         <div class="card anim-fade-in-up delay-1" style="margin-bottom:24px">
           <div class="card-body" style="line-height:1.8;white-space:pre-line">
-            ${this.currentArticle.text}
+            ${Utils.escapeHtml(this.currentArticle.text)}
           </div>
         </div>
 
@@ -103,7 +103,7 @@ const CultureModule = {
           <div style="font-size:14px;color:var(--text-muted);margin-bottom:12px">
             问题 ${this.currentQuestionIndex + 1} / ${this.currentArticle.questions.length}
           </div>
-          <div style="font-size:18px;margin-bottom:16px">${q.question}</div>
+          <div style="font-size:18px;margin-bottom:16px">${Utils.escapeHtml(q.question)}</div>
           <div id="quizOptions"></div>
         </div>
       </div>
@@ -117,7 +117,7 @@ const CultureModule = {
       optionsArea.innerHTML = q.options.map((opt, i) => `
         <button class="quiz-option" data-index="${i}" onclick="CultureModule.selectAnswer(${i})">
           <span class="option-letter">${String.fromCharCode(65+i)}</span>
-          <span class="option-text">${opt}</span>
+          <span class="option-text">${Utils.escapeHtml(opt)}</span>
         </button>
       `).join("");
     } else if (q.type === "truefalse") {
@@ -160,7 +160,7 @@ const CultureModule = {
       <div class="card" style="${isCorrect ? 'border-left:4px solid var(--color-success)' : 'border-left:4px solid var(--color-error)'}">
         <div class="card-body">
           <div style="font-weight:600;margin-bottom:8px">${isCorrect ? "✅ 正确！" : "❌ 错误"}</div>
-          ${q.explanation ? `<div style="margin-bottom:8px">${q.explanation}</div>` : ""}
+          ${q.explanation ? `<div style="margin-bottom:8px">${Utils.escapeHtml(q.explanation)}</div>` : ""}
           ${q.tip ? `<div style="font-size:13px;color:var(--color-primary)">💡 ${q.tip}</div>` : ""}
           <button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="CultureModule.nextQuestion()">
             ${this.currentQuestionIndex < this.currentArticle.questions.length - 1 ? "下一题" : "完成"}
@@ -196,10 +196,8 @@ const CultureModule = {
     `;
   },
 
-  renderDetail(main) {
-    // 预留接口
-    this.render(main);
-  }
+  // 原来这里有个 renderDetail 占位方法，路由 culture-detail 从没有任何入口跳过去，
+  // 已连同路由一起删掉；文化阅读的详情就是 readArticle()。
 };
 
 window.CultureModule = CultureModule;

@@ -70,7 +70,8 @@ const TolciContextMenu = {
       const excludeArea = e.target.closest(".auth-page, .auth-container, #settingsPage");
       if (excludeArea) return;
 
-      e.preventDefault();
+      // 输入框/文本域里不要抢右键，否则用户没法粘贴
+      if (e.target.closest("input, textarea, [contenteditable='true']")) return;
 
       // 获取选中的文本
       const selection = window.getSelection();
@@ -91,7 +92,11 @@ const TolciContextMenu = {
         context = e.target.textContent || "";
       }
 
-      if (!word || word.length < 1) return;
+      // 只有在真的是意大利语单词上才接管右键；其它地方保留浏览器原生菜单
+      // （原来无条件 preventDefault，整站都没法"复制/打开链接/检查元素"了）
+      if (!word || word.length < 2) return;
+
+      e.preventDefault();
 
       // 识别来源学科
       const subject = this._detectSubject(e.target);
@@ -281,7 +286,8 @@ const TolciContextMenu = {
     if (!this._menuEl) return;
 
     // 查询词典（同时查询 TOLC-I 和 B2 词汇）
-    const tolciDict = window.TolciVocabulary?.dictionary || window.TolciVocabData?.dictionary || {};
+    // 原来先读 window.TolciVocabulary，这个全局全仓没有定义，只是靠 ?. 兜住
+    const tolciDict = window.TolciVocabData?.dictionary || {};
     const b2Dict = this._getB2Vocabulary();
     const allDict = { ...b2Dict, ...tolciDict };
     const translation = allDict[word] || allDict[word.toLowerCase()] || "";
@@ -373,12 +379,13 @@ const TolciContextMenu = {
     Object.assign(this._tooltipEl.style, this._tooltipStyle);
     document.body.appendChild(this._tooltipEl);
 
-    // 检查设置是否开启
-    const tooltipEnabled = Utils.lsGet("tolci_tooltip_enabled", true);
-    if (!tooltipEnabled) return;
+    // 监听器一直挂着，开关状态在事件里实时判断
+    // （原来初始化时若开关是关的就直接 return，之后从设置里打开也不会生效）
+    const tooltipOn = () => Utils.lsGet("tolci_tooltip_enabled", false);
 
     // 监听 mouseover/mousemove - 在所有页面生效
     document.addEventListener("mouseover", (e) => {
+      if (!tooltipOn()) { this._hideTooltip(); return; }
       // 排除登录页面和设置页面
       const excludeArea = e.target.closest(".auth-page, .auth-container, #settingsPage");
       if (excludeArea) {
@@ -408,6 +415,7 @@ const TolciContextMenu = {
 
     // 鼠标移出时隐藏
     document.addEventListener("mouseout", (e) => {
+      if (!tooltipOn()) return;
       // 排除区域
       const excludeArea = e.target.closest(".auth-page, .auth-container, #settingsPage");
       if (excludeArea && !e.relatedTarget?.closest(".page-content")) {
@@ -417,6 +425,7 @@ const TolciContextMenu = {
 
     // 鼠标移动时更新位置
     document.addEventListener("mousemove", (e) => {
+      if (!tooltipOn()) return;
       if (this._tooltipEl.style.display === "none") return;
 
       // 排除区域
@@ -489,6 +498,8 @@ const TolciContextMenu = {
    */
   toggleTooltip(enabled) {
     Utils.lsSet("tolci_tooltip_enabled", enabled);
+    // 关掉只需要把标记置 false + 隐藏；开着则保证监听已经建立
+    this._tooltipEnabled = !!enabled;
     if (enabled) {
       if (!this._tooltipInitialized) {
         this.initTooltip();

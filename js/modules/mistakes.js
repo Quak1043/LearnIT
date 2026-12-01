@@ -20,7 +20,7 @@ const MistakesModule = {
     const moduleNames = {
       grammar: "语法", reading: "阅读", listening: "听力", writing: "写作",
       speaking: "口语", mockexam: "模考", dictation: "听写",
-      conjugation: "动词变位", prepositions: "介词"
+      conjugation: "动词变位", prepositions: "介词", culture: "文化阅读"
     };
 
     container.innerHTML = `
@@ -30,10 +30,10 @@ const MistakesModule = {
 
         <!-- 筛选标签 -->
         <div class="filter-tabs anim-fade-in-up delay-2">
-          <button class="filter-tab active" onclick="MistakesModule.filterMistakes('all')">全部 (${allMistakes.length})</button>
-          <button class="filter-tab" onclick="MistakesModule.filterMistakes('unresolved')">未解决 (${unresolved.length})</button>
+          <button class="filter-tab active" data-filter="all" onclick="MistakesModule.filterMistakes('all', event)">全部 (${allMistakes.length})</button>
+          <button class="filter-tab" data-filter="unresolved" onclick="MistakesModule.filterMistakes('unresolved', event)">未解决 (${unresolved.length})</button>
           ${Object.entries(modules).map(([key, items]) => 
-            `<button class="filter-tab" onclick="MistakesModule.filterMistakes('${key}')">${moduleNames[key] || key} (${items.length})</button>`
+            `<button class="filter-tab" data-filter="${key}" onclick="MistakesModule.filterMistakes('${key}', event)">${moduleNames[key] || key} (${items.length})</button>`
           ).join("")}
         </div>
 
@@ -45,10 +45,12 @@ const MistakesModule = {
     this.renderList();
   },
 
-  filterMistakes(filter) {
+  filterMistakes(filter, evt) {
     this._filter = filter;
     document.querySelectorAll(".filter-tab").forEach(t => t.classList.remove("active"));
-    event.target.classList.add("active");
+    // 原来靠隐式全局 event，部分浏览器/严格模式下 event 为 undefined 会抛错
+    const tab = (evt && evt.target) || document.querySelector(`.filter-tab[data-filter="${filter}"]`);
+    if (tab && tab.classList) tab.classList.add("active");
     this.renderList();
   },
 

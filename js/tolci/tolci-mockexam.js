@@ -178,31 +178,84 @@ const TolciMockExamModule = {
       Utils.toast(`题目不足，仅抽取到 ${questions.length} 题`, "warning");
     }
 
+    const now = Date.now();
     this._state = {
       questions,
       currentIndex: 0,
       answers: [],
-      startTime: Date.now(),
-      questionStartTime: Date.now(),
+      startTime: now,
+      endTime: now + this.EXAM_DURATION,
+      questionStartTime: now,
       worker: null,
       visibilityTriggered: false,
-      examId: `tolci_mock_${Date.now()}`
+      examId: `tolci_mock_${now}`,
+      answered: false
     };
 
+    this._saveState();
     this.renderExam(container);
+  },
+
+  /**
+   * 把考试进度写进 sessionStorage，刷新/误触返回都能接着考
+   */
+  _saveState() {
+    try {
+      const s = this._state;
+      sessionStorage.setItem("tolciMockExamState", JSON.stringify({
+        questions: s.questions,
+        currentIndex: s.currentIndex,
+        answers: s.answers,
+        startTime: s.startTime,
+        endTime: s.endTime,
+        examId: s.examId,
+        visibilityTriggered: s.visibilityTriggered
+      }));
+    } catch { /* 磁盘满/隐私模式就放弃持久化，不影响考试 */ }
+  },
+
+  /**
+   * 恢复上次中断的考试，返回是否成功
+   */
+  _restoreState() {
+    try {
+      const raw = sessionStorage.getItem("tolciMockExamState");
+      if (!raw) return false;
+      const s = JSON.parse(raw);
+      if (!Array.isArray(s.questions) || !s.questions.length) return false;
+      this._state = {
+        questions: s.questions,
+        currentIndex: s.currentIndex || 0,
+        answers: s.answers || [],
+        startTime: s.startTime || Date.now(),
+        endTime: s.endTime || Date.now() + this.EXAM_DURATION,
+        questionStartTime: Date.now(),
+        worker: null,
+        visibilityTriggered: !!s.visibilityTriggered,
+        examId: s.examId || `tolci_mock_${Date.now()}`,
+        answered: false
+      };
+      return true;
+    } catch {
+      return false;
+    }
   },
 
   /**
    * 渲染考试页面
    */
   renderExam(container) {
-    if (this._state.questions.length === 0) {
+    // 内存里没有进行中的考试，先看有没有上次中断的
+    if (!this._state.questions.length && !this._restoreState()) {
       App.navigate("tolci-mockexam");
       return;
     }
 
+    if (this._state.currentIndex >= this._state.questions.length) this._state.currentIndex = 0;
+    if (!Array.isArray(this._state.answers)) this._state.answers = [];
+
     this._renderExamQuestion(container);
-    this._startTimerWorker();
+    this._startTimerWorker(Math.max(0, this._state.endTime - Date.now()));
     this._setupVisibilityDetection();
   },
 
@@ -281,13 +334,16 @@ const TolciMockExamModule = {
    */
   _answerQuestion(q, selectedIndex) {
     const state = this._state;
+    // 已经答过这题就忽略重复点击，否则同题连点会重复计分
+    if (state.answered) return;
+    state.answered = true;
     const correctIndex = q.correct !== undefined ? q.correct : q.answer;
     const isCorrect = selectedIndex === correctIndex;
     const timeSpent = Math.round((Date.now() - state.questionStartTime) / 1000);
 
     // 标记选项
     const options = document.querySelectorAll("#examOptions .quiz-option");
-    options.forEach(o => o.classList.add("disabled"));
+    options.forEach(o => { o.classList.add("disabled"); o.style.pointerEvents = "none"; });
     options[selectedIndex].classList.add(isCorrect ? "correct" : "incorrect");
     if (!isCorrect) options[correctIndex]?.classList.add("correct");
 
@@ -330,6 +386,7 @@ const TolciMockExamModule = {
       `;
     }
 
+    this._saveState();
     feedback.scrollIntoView({ behavior: "smooth" });
   },
 
@@ -338,6 +395,8 @@ const TolciMockExamModule = {
    */
   _nextQuestion() {
     this._state.currentIndex++;
+    this._state.answered = false;
+    this._saveState();
     const container = document.getElementById("mainContent");
     this._renderExamQuestion(container);
   },
@@ -360,17 +419,19 @@ const TolciMockExamModule = {
     this._stopTimerWorker();
 
     const state = this._state;
-    const total = state.answers.length;
+    if (!state || !state.questions.length) return;
+    // 分母用整卷题数：没答的题也算错，否则跳过一半题目还能显示满分
+    const total = state.questions.length;
     const correct = state.answers.filter(a => a.isCorrect).length;
     const timeSpent = Math.round((Date.now() - state.startTime) / 1000);
 
-    // 分学科统计
+    // 分学科统计：分母用该学科抽到的题数，不是已答题数
     const subjectScores = {};
     ["math","logic","physics","chemistry","reading"].forEach(subj => {
       const subjAnswers = state.answers.filter(a => a.subject === subj);
       subjectScores[subj] = {
         correct: subjAnswers.filter(a => a.isCorrect).length,
-        total: subjAnswers.length,
+        total: state.questions.filter(q => q._subject === subj).length,
         timeSpent: subjAnswers.reduce((sum, a) => sum + (a.timeSpent || 0), 0)
       };
     });
@@ -382,7 +443,7 @@ const TolciMockExamModule = {
       correct,
       timeSpent,
       date: Date.now(),
-      dateStr: new Date().toISOString().split("T")[0],
+      dateStr: new Date().toLocaleDateString("sv-SE"),
       subjectScores,
       answers: state.answers,
       visibilityTriggered: state.visibilityTriggered
@@ -414,11 +475,29 @@ const TolciMockExamModule = {
       await window.IDB.set("tolciMistakes", mistake.id, mistake);
     }
 
-    // 记录学习日志
-    Utils.recordStudyLog("mockExam", total, timeSpent);
+    // 记录学习日志（只统计已答题数，别把整卷 50 题算成 50 次答题）
+    Utils.recordStudyLog("mockExam", state.answers.length, timeSpent, correct);
 
-    // 跳转结果页
-    this._renderResult(document.getElementById("mainContent"), result.id);
+    // 考试结束：清状态和计时器，跳到结果路由
+    this._teardownExam();
+
+    App.navigate(`tolci-mockexam-result-${result.id}`);
+  },
+
+  /**
+   * 结束考试后清理计时器与监听
+   */
+  _teardownExam() {
+    this._stopTimerWorker();
+    if (this._visibilityHandler) {
+      document.removeEventListener("visibilitychange", this._visibilityHandler);
+      this._visibilityHandler = null;
+    }
+    this._state = {
+      questions: [], currentIndex: 0, answers: [], startTime: 0, questionStartTime: 0,
+      worker: null, visibilityTriggered: false, examId: null, endTime: 0, answered: false
+    };
+    try { sessionStorage.removeItem("tolciMockExamState"); } catch { /* noop */ }
   },
 
   /**
@@ -741,7 +820,7 @@ const TolciMockExamModule = {
   /**
    * 启动 Web Worker 倒计时
    */
-  _startTimerWorker() {
+  _startTimerWorker(remainingMs) {
     // 内联 Worker 代码
     const workerCode = `
       let timer = null;
@@ -793,7 +872,10 @@ const TolciMockExamModule = {
       }
     };
 
-    this._state.worker.postMessage({ type: "start", duration: this.EXAM_DURATION });
+    this._state.worker.postMessage({
+      type: "start",
+      duration: typeof remainingMs === "number" ? remainingMs : this.EXAM_DURATION
+    });
   },
 
   /**
@@ -811,6 +893,10 @@ const TolciMockExamModule = {
    * Page Visibility API 检测切出标签页
    */
   _setupVisibilityDetection() {
+    // 每次都重新绑会叠加监听，先摘掉旧的
+    if (this._visibilityHandler) {
+      document.removeEventListener("visibilitychange", this._visibilityHandler);
+    }
     this._visibilityHandler = () => {
       if (document.hidden) {
         this._state.visibilityTriggered = true;

@@ -7,6 +7,61 @@ const AuthPage = {
 
   _firebaseFailed: false,
 
+  // 本地模式的密码不能明文/可逆编码落盘。用 PBKDF2-SHA256 加盐派生。
+  // 老数据是 btoa(password)，登录校验通过后自动升级成新格式。
+  _PBKDF2_ITER: 150000,
+  _PBKDF2_PREFIX: "pbkdf2$",
+
+  _toHex(buf) {
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  },
+
+  _fromHex(hex) {
+    const out = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    return out;
+  },
+
+  // 返回 "pbkdf2$<iter>$<saltHex>$<hashHex>"；环境不支持 WebCrypto 时返回 null
+  async hashPassword(password, saltHex) {
+    const subtle = window.crypto && window.crypto.subtle;
+    if (!subtle) return null;
+    const salt = saltHex ? this._fromHex(saltHex) : window.crypto.getRandomValues(new Uint8Array(16));
+    const keyMaterial = await subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+    const bits = await subtle.deriveBits(
+      { name: "PBKDF2", salt, iterations: this._PBKDF2_ITER, hash: "SHA-256" },
+      keyMaterial,
+      256
+    );
+    const saltOut = saltHex || this._toHex(salt);
+    return `${this._PBKDF2_PREFIX}${this._PBKDF2_ITER}$${saltOut}$${this._toHex(bits)}`;
+  },
+
+  // 校验密码；返回 { ok, upgraded } —— upgraded 非空表示应把新哈希写回
+  async verifyPassword(password, stored) {
+    if (typeof stored === "string" && stored.startsWith(this._PBKDF2_PREFIX)) {
+      const parts = stored.split("$");
+      const iter = Number(parts[1]);
+      const saltHex = parts[2];
+      const expected = parts[3];
+      const subtle = window.crypto && window.crypto.subtle;
+      if (!subtle) return { ok: false, upgraded: null };
+      const keyMaterial = await subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+      const bits = await subtle.deriveBits(
+        { name: "PBKDF2", salt: this._fromHex(saltHex), iterations: iter, hash: "SHA-256" },
+        keyMaterial,
+        256
+      );
+      return { ok: this._toHex(bits) === expected, upgraded: null };
+    }
+    // 老格式（btoa 可逆编码）：校验通过后升级
+    if (stored === btoa(password)) {
+      const upgraded = await this.hashPassword(password);
+      return { ok: true, upgraded };
+    }
+    return { ok: false, upgraded: null };
+  },
+
   async init() {
     if (this._initialized) return;
     this._initialized = true;
@@ -93,8 +148,14 @@ const AuthPage = {
         if (!users[email]) {
           throw new Error("用户不存在，请先注册");
         }
-        if (users[email] !== btoa(password)) {
+        const check = await this.verifyPassword(password, users[email]);
+        if (!check.ok) {
           throw new Error("密码错误");
+        }
+        if (check.upgraded) {
+          // 老格式自动升级成 PBKDF2
+          users[email] = check.upgraded;
+          Utils.lsSet("localUsers", users);
         }
         Utils.lsSet("currentUser", { email, uid: `local_${btoa(email)}` });
         window.Storage.setUid(`local_${btoa(email)}`);
@@ -156,7 +217,14 @@ const AuthPage = {
         if (users[email]) {
           throw new Error("该邮箱已注册");
         }
-        users[email] = btoa(password);
+        const hashed = await this.hashPassword(password);
+        if (hashed) {
+          users[email] = hashed;
+        } else {
+          // file:// 或非安全上下文没有 WebCrypto：退回原来的编码，至少不阻挡使用
+          console.warn("[Auth] 当前上下文没有 WebCrypto，本地密码只能用弱编码保存。建议用 HTTPS 打开。");
+          users[email] = btoa(password);
+        }
         Utils.lsSet("localUsers", users);
         Utils.lsSet("currentUser", { email, uid: `local_${btoa(email)}` });
         window.Storage.setUid(`local_${btoa(email)}`);

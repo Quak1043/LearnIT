@@ -10,8 +10,9 @@ const FlashcardsModule = {
   async render(container) {
     // 获取闪卡状态
     const allCards = await window.IDB.getAll(window.IDB.STORES.flashcards);
-    const dueCards = allCards.filter(c => c.dueDate <= Date.now());
-    const newCards = allCards.filter(c => c.repetitions === 0);
+    // 新卡（从未复习）不算"待复习"，否则两个统计会重叠
+    const dueCards = allCards.filter(c => c.lastReview && c.dueDate <= Date.now());
+    const newCards = allCards.filter(c => !c.lastReview);
 
     container.innerHTML = `
       <div class="container-narrow">
@@ -93,22 +94,31 @@ const FlashcardsModule = {
     this.renderCard();
   },
 
-  learnTopic(topicId) {
+  async learnTopic(topicId) {
     const words = window.VocabularyData?.words?.[topicId] || [];
     if (words.length === 0) {
       Utils.toast("该主题暂无词汇", "warning");
       return;
     }
 
-    this._currentCards = words.map(w => ({
-      id: `vocab_${w.id}`,
-      word: w.word,
-      translation: w.translation,
-      example: w.example,
-      exampleTranslation: w.exampleTranslation,
-      phonetic: w.phonetic,
-      ...SM2.createCard()
-    }));
+    // 已学过的卡要接着用库里的进度，不能每次从第 1 张新建
+    const allCards = await window.IDB.getAll(window.IDB.STORES.flashcards);
+    const byId = new Map(allCards.map(c => [c.id, c]));
+
+    this._currentCards = words.map(w => {
+      const id = `vocab_${w.id}`;
+      const existing = byId.get(id);
+      if (existing) return existing;
+      return {
+        id,
+        word: w.word,
+        translation: w.translation,
+        example: w.example,
+        exampleTranslation: w.exampleTranslation,
+        phonetic: w.phonetic,
+        ...SM2.createCard()
+      };
+    });
     this._currentIndex = 0;
     this._reviewMode = false;
     this.renderCard();
@@ -131,14 +141,14 @@ const FlashcardsModule = {
         <div class="flashcard anim-fade-in-up" id="flashcard" onclick="FlashcardsModule.flipCard()">
           <div class="flashcard-inner" id="flashcardInner">
             <div class="flashcard-front">
-              <div class="flashcard-word">${card.word}</div>
+              <div class="flashcard-word">${Utils.escapeHtml(card.word)}</div>
               ${card.phonetic ? `<div class="flashcard-phonetic">/${card.phonetic}/</div>` : ""}
               <div class="flashcard-hint">点击翻转查看释义</div>
             </div>
             <div class="flashcard-back">
-              <div class="flashcard-translation">${card.translation}</div>
-              ${card.example ? `<div class="flashcard-example">"${card.example}"</div>` : ""}
-              ${card.exampleTranslation ? `<p style="font-size:13px;color:var(--text-muted);margin-top:8px">${card.exampleTranslation}</p>` : ""}
+              <div class="flashcard-translation">${Utils.escapeHtml(card.translation)}</div>
+              ${card.example ? `<div class="flashcard-example">"${Utils.escapeHtml(card.example)}"</div>` : ""}
+              ${card.exampleTranslation ? `<p style="font-size:13px;color:var(--text-muted);margin-top:8px">${Utils.escapeHtml(card.exampleTranslation)}</p>` : ""}
               <div class="flashcard-hint">选择评分</div>
             </div>
           </div>

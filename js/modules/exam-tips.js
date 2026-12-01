@@ -133,9 +133,7 @@ const ExamTipsModule = {
     `;
   },
 
-  renderDetail(main) {
-    this.render(main);
-  }
+  // renderDetail 占位已删除：examtips-detail 路由没有任何入口，详情页就是本文件的 render()。
 };
 
 window.ExamTipsModule = ExamTipsModule;

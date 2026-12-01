@@ -64,12 +64,81 @@ const Utils = {
     return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   },
 
+  // 本地日期键 YYYY-MM-DD。toISOString() 是 UTC，东八区晚上 8 点后会被记成"昨天"
+  dateKey(d = new Date()) {
+    return d.toLocaleDateString("sv-SE");
+  },
+
   formatDuration(seconds) {
     if (seconds < 60) return `${seconds}秒`;
     const m = Math.floor(seconds / 60);
     if (m < 60) return `${m}分钟`;
     const h = Math.floor(m / 60);
     return `${h}小时${m % 60}分钟`;
+  },
+
+  // ===== 用户设置读取 =====
+  // settings.js 把开关都存在 app_settings 里，其它模块统一从这里读，避免各写各的默认值
+  setting(key, fallback) {
+    const s = Utils.lsGet("app_settings") || {};
+    return s[key] === undefined ? fallback : s[key];
+  },
+
+  // 答题音效：soundEffects 开关打开时给一声短提示音（不依赖音频文件，直接 WebAudio 合成）
+  playFeedback(ok = true) {
+    if (!Utils.setting("soundEffects", false)) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      this._audioCtx = this._audioCtx || new Ctx();
+      const ctx = this._audioCtx;
+      if (ctx.state === "suspended") ctx.resume();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = ok ? 880 : 220;
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.18);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.18);
+    } catch (e) {
+      // 音效失败不该影响答题
+    }
+  },
+
+  // 每日提醒 / 闪卡提醒：开关打开且浏览器允许通知时，打开应用提示一次（每天一次）
+  async checkReminders() {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+    const today = Utils.dateKey();
+    const seen = Utils.lsGet("reminderShown") || {};
+
+    if (Utils.setting("dailyReminder", false) && seen.daily !== today) {
+      const key = "dailyTasks_" + today;
+      const saved = Utils.lsGet(key) || {};
+      const allDone = ["grammar","reading","listening","flashcards","writing","speaking"]
+        .every(id => saved[id]?.completed);
+      if (!allDone) {
+        new Notification("LearnIT", { body: "今天的每日任务还没完成，来刷几题吧", icon: "/favicon.svg" });
+        seen.daily = today;
+        Utils.lsSet("reminderShown", seen);
+      }
+    }
+
+    if (Utils.setting("flashcardReminder", false) && seen.flash !== today) {
+      try {
+        const cards = await window.IDB.getAll(window.IDB.STORES.flashcards);
+        const due = cards.filter(c => c.lastReview && c.dueDate <= Date.now()).length;
+        if (due > 0) {
+          new Notification("LearnIT", { body: `有 ${due} 张闪卡到期待复习`, icon: "/favicon.svg" });
+          seen.flash = today;
+          Utils.lsSet("reminderShown", seen);
+        }
+      } catch (e) {
+        // 读不到闪卡就算了
+      }
+    }
   },
 
   // ===== Toast =====
@@ -163,10 +232,14 @@ const Utils = {
     // 优先走后端代理 /api/ai（key 不暴露在前端）
     let proxyError = null;
     try {
+      // 服务端设了 API_PROXY_TOKEN 时要带上同一个口令，否则会被 401 挡掉
+      const proxyToken = Utils.lsGet("api_proxy_token", "");
+      const headers = { "Content-Type": "application/json" };
+      if (proxyToken) headers["x-proxy-token"] = proxyToken;
       const resp = await fetch("/api/ai", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(apiKey ? { ...payload, apiKey } : payload)
+        headers,
+        body: JSON.stringify(payload)
       });
       if (resp.ok) {
         const data = await resp.json();
@@ -204,7 +277,8 @@ const Utils = {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = lang;
-      utterance.rate = 0.9;
+      // 语速跟随设置里的"TTS 语音速度"，没设置过用 0.9
+      utterance.rate = Number(Utils.setting("ttsSpeed", 0.9)) || 0.9;
       utterance.pitch = 1;
       window.speechSynthesis.speak(utterance);
       return true;
@@ -244,31 +318,48 @@ const Utils = {
   },
 
   // ===== 字符串比较（听写对比） =====
+  // 按词做 LCS 对齐，不按位置逐词比：少打/多打一个词就用位置硬比会把后面全判错
   compareTexts(expected, actual) {
-    const expectedWords = expected.toLowerCase().trim().split(/\s+/);
-    const actualWords = actual.toLowerCase().trim().split(/\s+/);
-    const results = [];
+    const norm = t => String(t || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const expectedWords = norm(expected);
+    const actualWords = norm(actual);
 
-    expectedWords.forEach((word, i) => {
-      const actualWord = actualWords[i] || "";
-      results.push({
-        expected: word,
-        actual: actualWord,
-        correct: word === actualWord
-      });
-    });
-
-    // 检查多余词
-    if (actualWords.length > expectedWords.length) {
-      actualWords.slice(expectedWords.length).forEach(word => {
-        results.push({ expected: "", actual: word, correct: false, extra: true });
-      });
+    // dp[i][j] = expectedWords[i..] 与 actualWords[j..] 的 LCS 长度
+    const n = expectedWords.length, m = actualWords.length;
+    const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+    for (let i = n - 1; i >= 0; i--) {
+      for (let j = m - 1; j >= 0; j--) {
+        dp[i][j] = expectedWords[i] === actualWords[j]
+          ? dp[i + 1][j + 1] + 1
+          : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
     }
 
-    const correctCount = results.filter(r => r.correct).length;
-    const score = Math.round((correctCount / expectedWords.length) * 100);
+    const results = [];
+    let i = 0, j = 0, correctCount = 0;
+    while (i < n && j < m) {
+      if (expectedWords[i] === actualWords[j]) {
+        results.push({ expected: expectedWords[i], actual: actualWords[j], correct: true });
+        correctCount++;
+        i++; j++;
+      } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+        // 用户漏掉这个词
+        results.push({ expected: expectedWords[i], actual: "", correct: false, missing: true });
+        i++;
+      } else {
+        // 用户多打了这个词
+        results.push({ expected: "", actual: actualWords[j], correct: false, extra: true });
+        j++;
+      }
+    }
+    while (i < n) { results.push({ expected: expectedWords[i++], actual: "", correct: false, missing: true }); }
+    while (j < m) { results.push({ expected: "", actual: actualWords[j++], correct: false, extra: true }); }
 
-    return { results, score, correctCount, total: expectedWords.length };
+    // 分母取两个词数的较大值：多打的词也要扣分，否则多写一堆废话仍是 100 分
+    const denom = Math.max(1, n, m);
+    const score = Math.round((correctCount / denom) * 100);
+
+    return { results, score, correctCount, total: n };
   },
 
   // ===== 本地存储快捷 =====
@@ -299,7 +390,7 @@ const Utils = {
 
   // ===== 进度记录 =====
   async recordStudyLog(type, count = 1, durationSec = 0, correctCount = 0) {
-    const today = new Date().toISOString().split("T")[0];
+    const today = Utils.dateKey();
     const logKey = `studylog_${today}`;
     let log = await window.Storage.get(window.IDB.STORES.studyLog, logKey) || {
       date: today,
@@ -310,20 +401,22 @@ const Utils = {
       speaking: 0,
       flashcards: 0,
       mockExam: 0,
+      tolci: 0,
       dictation: 0,
       conjugation: 0,
       prepositions: 0,
       culture: 0,
       totalTime: 0,
+      timeSpent: 0,
       correct: 0,
       answered: 0
     };
 
-    if (log[type] !== undefined) {
-      log[type] += count;
-    }
+    // 老日志里可能没有这个字段（比如新加的 tolci），先兜底建上
+    if (log[type] === undefined) log[type] = 0;
+    log[type] += count;
     // 只有判分模块才计入正确率分母（写作/口语/闪卡等不计 right/wrong）
-    const scoredModules = ["grammar","reading","listening","conjugation","prepositions","dictation","mockExam"];
+    const scoredModules = ["grammar","reading","listening","conjugation","prepositions","dictation","mockExam","tolci"];
     if (scoredModules.includes(type)) {
       log.correct = (log.correct || 0) + correctCount;
       log.answered = (log.answered || 0) + count;
@@ -332,6 +425,8 @@ const Utils = {
     if (log[correctKey] === undefined) log[correctKey] = 0;
     log[correctKey] += correctCount;
     log.totalTime += durationSec;
+    // progress.js 的"秒/题"读的是 timeSpent，之前只写 totalTime，所以速度图横轴永远是 0
+    log.timeSpent = (log.timeSpent || 0) + durationSec;
 
     await window.Storage.set(window.IDB.STORES.studyLog, logKey, log);
   },

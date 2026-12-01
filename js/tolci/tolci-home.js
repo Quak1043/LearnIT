@@ -12,17 +12,25 @@ const TolciHomeModule = {
   TOLCI_COLOR_DARK: "#2D3540",
   TOLCI_COLOR_LIGHT: "#5A6878",
 
-  // 8 张功能卡片配置
-  _cards: [
-    { icon: "📈", title: "数学专项", desc: "方程、函数、概率、几何、解析几何", route: "tolci-practice-math", subject: "math", meta: "5 个知识点" },
-    { icon: "🔍", title: "逻辑专项", desc: "必要充分条件、三段论、集合、序列推理", route: "tolci-practice-logic", subject: "logic", meta: "5 个知识点" },
-    { icon: "⚙️", title: "物理专项", desc: "运动学、动力学、功与能、热力学、电学", route: "tolci-practice-physics", subject: "physics", meta: "6 个知识点" },
-    { icon: "🧪", title: "化学专项", desc: "原子结构、化学计量、化学键、酸碱、氧化还原", route: "tolci-practice-chemistry", subject: "chemistry", meta: "6 个知识点" },
-    { icon: "📖", title: "阅读理解专项", desc: "文学、科技、社会、史学多主题阅读训练", route: "tolci-practice-reading", subject: "reading", meta: "10 篇文章" },
-    { icon: "⏱️", title: "全真模拟考", desc: "50 题 · 115 分钟 · 与真实考试同构", route: "tolci-mockexam", subject: null, meta: "全真模考" },
-    { icon: "📚", title: "学术词汇本", desc: "TOLC-I 学术术语，意中对照，闪卡同步", route: "tolci-vocab", subject: null, meta: "200+ 词汇" },
-    { icon: "📋", title: "每日任务", desc: "每日学习计划，番茄钟计时，习惯养成", route: "tolci-tasks", subject: null, meta: "每日打卡" }
-  ],
+  // 8 张功能卡片配置（角标按题库数据实时生成，避免写死数字与真实题量脱节）
+  get _cards() {
+    const n = (d) => (d && Array.isArray(d.questions) ? d.questions.length : 0);
+    const t = (d) => (d && Array.isArray(d.topics) ? d.topics.length : 0);
+    const M = window.TolciMathData, L = window.TolciLogicData, P = window.TolciPhysicsData,
+          C = window.TolciChemistryData, R = window.TolciReadingData, V = window.TolciVocabData;
+    const readingQs = R && Array.isArray(R.passages) ? R.passages.reduce((s, p) => s + ((p.questions || []).length), 0) : 0;
+    const vocabN = V && V.dictionary ? Object.keys(V.dictionary).length : 0;
+    return [
+      { icon: "📈", title: "数学专项", desc: "方程、函数、概率、几何、解析几何", route: "tolci-practice-math", subject: "math", meta: `${t(M)} 个知识点 · ${n(M)} 题` },
+      { icon: "🔍", title: "逻辑专项", desc: "必要充分条件、三段论、集合、序列推理", route: "tolci-practice-logic", subject: "logic", meta: `${t(L)} 个知识点 · ${n(L)} 题` },
+      { icon: "⚙️", title: "物理专项", desc: "运动学、动力学、功与能、热力学、电学", route: "tolci-practice-physics", subject: "physics", meta: `${t(P)} 个知识点 · ${n(P)} 题` },
+      { icon: "🧪", title: "化学专项", desc: "原子结构、化学计量、化学键、酸碱、氧化还原", route: "tolci-practice-chemistry", subject: "chemistry", meta: `${t(C)} 个知识点 · ${n(C)} 题` },
+      { icon: "📖", title: "阅读理解专项", desc: "文学、科技、社会、史学多主题阅读训练", route: "tolci-practice-reading", subject: "reading", meta: `${R && R.passages ? R.passages.length : 0} 篇 · ${readingQs} 题` },
+      { icon: "⏱️", title: "全真模拟考", desc: "50 题 · 115 分钟 · 与真实考试同构", route: "tolci-mockexam", subject: null, meta: "全真模考" },
+      { icon: "📚", title: "学术词汇本", desc: "TOLC-I 学术术语，意中对照，闪卡同步", route: "tolci-vocab", subject: null, meta: `${vocabN} 个词条` },
+      { icon: "📋", title: "每日任务", desc: "每日学习计划，番茄钟计时，习惯养成", route: "tolci-tasks", subject: null, meta: "每日打卡" }
+    ];
+  },
 
   /**
    * 渲染 TOLC-I 首页

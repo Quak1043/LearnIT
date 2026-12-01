@@ -24,7 +24,7 @@ const TolciProgressModule = {
     { id: "reading",   name: "阅读", color: "#A0522D" }
   ],
 
-  _range: 7,  // 默认近7天
+  _range: 30,  // 默认近 30 天（和模板里默认高亮的按钮保持一致）
   _charts: {}, // 存储 Chart 实例
 
   /**
@@ -167,14 +167,28 @@ const TolciProgressModule = {
   /**
    * 获取日期标签
    */
-  _getDateLabels() {
+  // days 可选：选"全部"时由调用方传入按数据跨度算出的天数
+  _getDateLabels(days) {
+    const span = days || (this._range > 0 ? this._range : 30);
     const labels = [];
-    const days = this._range > 0 ? this._range : 30;
-    for (let i = days - 1; i >= 0; i--) {
+    for (let i = span - 1; i >= 0; i--) {
       const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
-      labels.push(d.toISOString().split("T")[0]);
+      labels.push(Utils.dateKey(d));
     }
     return labels;
+  },
+
+  // 按现有数据算出实际需要画多少天（选"全部"时用），至少 30 天、最多 365 天
+  _spanDays(records) {
+    if (!records || records.length === 0) return 30;
+    let oldest = Infinity;
+    records.forEach(r => {
+      const t = r.date || r.addedAt || 0;
+      if (t && t < oldest) oldest = t;
+    });
+    if (!isFinite(oldest)) return 30;
+    const days = Math.ceil((Date.now() - oldest) / (24 * 60 * 60 * 1000)) + 1;
+    return Math.max(30, Math.min(365, days));
   },
 
   /**
@@ -184,7 +198,7 @@ const TolciProgressModule = {
     const canvas = container.querySelector("#chartDailyVolume");
     if (!canvas || !window.Chart) return;
 
-    const labels = this._getDateLabels();
+    const labels = this._getDateLabels(this._range > 0 ? this._range : this._spanDays(progress));
     const datasets = this._subjects.map(subj => {
       const data = labels.map(date => {
         return progress.filter(r => r.subject === subj.id && r.dateStr === date).length;
@@ -218,7 +232,7 @@ const TolciProgressModule = {
     const canvas = container.querySelector("#chartAccuracy");
     if (!canvas || !window.Chart) return;
 
-    const labels = this._getDateLabels();
+    const labels = this._getDateLabels(this._range > 0 ? this._range : this._spanDays(progress));
     const datasets = this._subjects.map(subj => {
       const data = labels.map(date => {
         const dayRecords = progress.filter(r => r.subject === subj.id && r.dateStr === date);
@@ -257,7 +271,7 @@ const TolciProgressModule = {
     const canvas = container.querySelector("#chartSpeed");
     if (!canvas || !window.Chart) return;
 
-    const labels = this._getDateLabels();
+    const labels = this._getDateLabels(this._range > 0 ? this._range : this._spanDays(progress));
     const datasets = this._subjects.map(subj => {
       const data = labels.map(date => {
         const dayRecords = progress.filter(r => r.subject === subj.id && r.dateStr === date);
@@ -320,10 +334,22 @@ const TolciProgressModule = {
       });
     });
 
+    // 没数据时只隐藏 canvas 并显示提示，绝不能把 canvas 从 DOM 里删掉：
+    // 删掉后再切时间范围，querySelector("#chartRadar") 永远是 null，雷达图就再也画不出来
+    let empty = canvas.parentElement.querySelector(".chart-empty-hint");
     if (labels.length === 0) {
-      canvas.parentElement.innerHTML = '<p class="text-muted" style="text-align:center;padding:24px">暂无数据，开始练习后即可看到知识点掌握情况</p>';
+      canvas.style.display = "none";
+      if (!empty) {
+        empty = document.createElement("p");
+        empty.className = "text-muted chart-empty-hint";
+        empty.style.cssText = "text-align:center;padding:24px";
+        empty.textContent = "暂无数据，开始练习后即可看到知识点掌握情况";
+        canvas.parentElement.appendChild(empty);
+      }
       return;
     }
+    canvas.style.display = "";
+    if (empty) empty.remove();
 
     this._charts.radar = new Chart(canvas, {
       type: "radar",
@@ -356,9 +382,9 @@ const TolciProgressModule = {
     const canvas = container.querySelector("#chartVocabGrowth");
     if (!canvas || !window.Chart) return;
 
-    const labels = this._getDateLabels();
+    const labels = this._getDateLabels(this._range > 0 ? this._range : this._spanDays(vocab));
     const data = labels.map(date => {
-      return vocab.filter(v => (v.dateStr || new Date(v.addedAt || 0).toISOString().split("T")[0]) <= date).length;
+      return vocab.filter(v => (v.dateStr || Utils.dateKey(new Date(v.addedAt || 0))) <= date).length;
     });
 
     this._charts.vocabGrowth = new Chart(canvas, {
@@ -393,7 +419,7 @@ const TolciProgressModule = {
     // 按日期统计做题量
     const dayMap = {};
     progress.forEach(r => {
-      const date = r.dateStr || new Date(r.date || 0).toISOString().split("T")[0];
+      const date = r.dateStr || Utils.dateKey(new Date(r.date || 0));
       dayMap[date] = (dayMap[date] || 0) + 1;
     });
 
@@ -406,7 +432,7 @@ const TolciProgressModule = {
       for (let d = 0; d < 7; d++) {
         const date = new Date(today);
         date.setDate(date.getDate() - (w * 7 + (6 - d)));
-        const dateStr = date.toISOString().split("T")[0];
+        const dateStr = Utils.dateKey(date);
         const count = dayMap[dateStr] || 0;
 
         let bg = "var(--bg-input)";

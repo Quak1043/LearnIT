@@ -13,7 +13,7 @@ const DailyTasksModule = {
   ],
 
   async render(container) {
-    const today = new Date().toISOString().split("T")[0];
+    const today = Utils.dateKey();
     const tasksData = await this.getTasksData(today);
 
     container.innerHTML = `
@@ -49,13 +49,41 @@ const DailyTasksModule = {
     this.renderSettings();
   },
 
+  // 设置里的"每日学习目标"(10/20/30/50) 原来没人读，这里把它当总题量目标，
+  // 按各项默认权重摊到每个任务上（语法占大头，阅读/听力按篇算）。
+  getTasks() {
+    const target = parseInt(window.Utils.setting("dailyTarget", 0), 10);
+    let tasks = this.tasks;
+
+    if (target && target !== 20) {
+      const grammarRatio = 0.6;
+      const grammarTarget = Math.max(5, Math.round(target * grammarRatio));
+      const rest = Math.max(1, Math.round((target - grammarTarget) / 4));
+      tasks = this.tasks.map(t => {
+        if (t.id === "grammar") return { ...t, target: grammarTarget };
+        if (t.id === "reading" || t.id === "listening") return { ...t, target: Math.max(1, Math.round(rest / 3)) };
+        if (t.id === "flashcards") return { ...t, target: rest * 3 };
+        return { ...t, target: 1 };
+      });
+    }
+
+    // 任务设置里的逐项目标（updateTarget 写的 dailyTaskTargets）之前没有任何消费者，
+    // 改了数字刷新就变回去。这里把它当最终覆盖值。
+    const custom = window.Utils.lsGet("dailyTaskTargets") || {};
+    return tasks.map(t => {
+      const v = parseInt(custom[t.id], 10);
+      return v > 0 ? { ...t, target: v } : t;
+    });
+  },
+
   async getTasksData(today) {
+    const tasks = this.getTasks();
     // 从本地存储读取任务数据
     const savedTasks = window.Utils.lsGet("dailyTasks_" + today) || {};
     const logs = await window.IDB.getAll(window.IDB.STORES.studyLog);
     const todayLog = logs.find(l => l.date === today) || {};
 
-    const completed = this.tasks.filter(t => {
+    const completed = tasks.filter(t => {
       const saved = savedTasks[t.id];
       if (saved?.completed) return true;
       
@@ -72,9 +100,9 @@ const DailyTasksModule = {
       return current >= t.target;
     }).length;
 
-    const progress = Math.round((completed / this.tasks.length) * 100);
+    const progress = Math.round((completed / tasks.length) * 100);
 
-    return {tasks: this.tasks, savedTasks, todayLog, completed, progress};
+    return {tasks, savedTasks, todayLog, completed, progress};
   },
 
   renderTasks(data) {
@@ -121,7 +149,7 @@ const DailyTasksModule = {
     const settings = document.getElementById("taskSettings");
     const customTargets = window.Utils.lsGet("dailyTaskTargets") || {};
 
-    settings.innerHTML = this.tasks.map(task => `
+    settings.innerHTML = this.getTasks().map(task => `
       <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border-color)">
         <span>${task.icon} ${task.title}</span>
         <div style="display:flex;align-items:center;gap:8px">
@@ -135,11 +163,14 @@ const DailyTasksModule = {
   },
 
   async toggleTask(taskId) {
-    const today = new Date().toISOString().split("T")[0];
+    // 本地日期，用 toISOString 会在 UTC 与本地不同日时记到昨天
+    const today = new Date().toLocaleDateString("sv-SE");
     const key = "dailyTasks_" + today;
     const saved = window.Utils.lsGet(key) || {};
-    
-    saved[taskId] = {...saved[taskId], completed: !saved[taskId].completed};
+
+    // 新用户这里 saved[taskId] 是 undefined，直接读 .completed 会抛 TypeError
+    const cur = saved[taskId] || {};
+    saved[taskId] = { ...cur, completed: !cur.completed };
     window.Utils.lsSet(key, saved);
 
     // 刷新页面

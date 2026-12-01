@@ -71,11 +71,12 @@ const ProgressModule = {
     const allFlashcards = await window.IDB.getAll(window.IDB.STORES.flashcards);
 
     // 计算统计数据
+    // 口径要和 helpers.js:scoredModules 对齐，否则做完模考总答题数不动
     const totalQuestions = allLogs.reduce((sum, log) => 
-      sum + (log.grammar||0) + (log.reading||0) + (log.listening||0) + 
-      (log.conjugation||0) + (log.prepositions||0) + (log.dictation||0), 0);
+      sum + this._b2Count(log), 0);
     const totalTime = allLogs.reduce((sum, log) => sum + (log.totalTime||0), 0);
-    const studyDays = allLogs.length;
+    // 之前用 allLogs.length 当"学习天数"，其实是总天数，重复学习不改变数字
+    const studyDays = new Set(allLogs.map(log => log.date)).size;
     
     // 计算平均正确率
     let totalCorrect = 0;
@@ -99,6 +100,32 @@ const ProgressModule = {
     this.bindChartTabs(allLogs);
   },
 
+  // 全部判分模块的题量之和（雷达图/热力图/总数统一用它，避免各处口径不一致）
+  // 含 tolci：TOLC-I 练习和模考现在都记在 log.tolci 上，不算进来进度页会比"我的"页少一截
+  _b2Count(log) {
+    return (log.grammar||0) + (log.reading||0) + (log.listening||0) +
+      (log.conjugation||0) + (log.prepositions||0) + (log.dictation||0) +
+      (log.mockExam||0) + (log.tolci||0);
+  },
+
+  // 有真实数据来源的模块（词汇/口语在数据层没有判分记录，画出来恒为 50 是误导）
+  _radarAxes: [
+    { name: "语法", count: "grammar", correct: "grammarCorrect" },
+    { name: "阅读", count: "reading", correct: "readingCorrect" },
+    { name: "听力", count: "listening", correct: "listeningCorrect" },
+    { name: "听写", count: "dictation", correct: "dictationCorrect" },
+    { name: "介词", count: "prepositions", correct: "prepositionsCorrect" },
+    { name: "模考", count: "mockExam", correct: "mockExamCorrect" }
+  ],
+
+  // Chart.js 不允许同一个 canvas 上挂两个实例，切换图表前必须销毁旧的
+  _destroyChart() {
+    if (this._chart) {
+      this._chart.destroy();
+      this._chart = null;
+    }
+  },
+
   bindChartTabs(allLogs) {
     const tabs = document.querySelectorAll("#chartTabs button");
     tabs.forEach(tab => {
@@ -119,6 +146,7 @@ const ProgressModule = {
   },
 
   renderDailyChart(allLogs) {
+    this._destroyChart();
     const ctx = document.getElementById("progressChart").getContext("2d");
     
     // 准备最近7天的数据
@@ -127,7 +155,7 @@ const ProgressModule = {
     for (let i = 6; i >= 0; i--) {
       const date = new Date();
       date.setDate(date.getDate() - i);
-      const dateStr = date.toISOString().split("T")[0];
+      const dateStr = Utils.dateKey(date);
       labels.push(date.toLocaleDateString("zh-CN", {weekday:"short"}));
       
       const dayLog = allLogs.find(log => log.date === dateStr);
@@ -137,7 +165,7 @@ const ProgressModule = {
       data.push(dayTotal);
     }
 
-    new Chart(ctx, {
+    this._chart = new Chart(ctx, {
       type: "bar",
       data: {
         labels: labels,
@@ -162,6 +190,7 @@ const ProgressModule = {
   },
 
   renderAccuracyChart(allLogs) {
+    this._destroyChart();
     const ctx = document.getElementById("progressChart").getContext("2d");
     
     const labels = [];
@@ -169,7 +198,7 @@ const ProgressModule = {
     for (let i = 6; i >= 0; i--) {
       const date = new Date();
       date.setDate(date.getDate() - i);
-      const dateStr = date.toISOString().split("T")[0];
+      const dateStr = Utils.dateKey(date);
       labels.push(date.toLocaleDateString("zh-CN", {weekday:"short"}));
       
       const dayLog = allLogs.find(log => log.date === dateStr);
@@ -180,7 +209,7 @@ const ProgressModule = {
       }
     }
 
-    new Chart(ctx, {
+    this._chart = new Chart(ctx, {
       type: "line",
       data: {
         labels: labels,
@@ -207,6 +236,7 @@ const ProgressModule = {
   },
 
   renderSpeedChart(allLogs) {
+    this._destroyChart();
     const ctx = document.getElementById("progressChart").getContext("2d");
     
     const labels = [];
@@ -214,7 +244,7 @@ const ProgressModule = {
     for (let i = 6; i >= 0; i--) {
       const date = new Date();
       date.setDate(date.getDate() - i);
-      const dateStr = date.toISOString().split("T")[0];
+      const dateStr = Utils.dateKey(date);
       labels.push(date.toLocaleDateString("zh-CN", {weekday:"short"}));
       
       const dayLog = allLogs.find(log => log.date === dateStr);
@@ -225,7 +255,7 @@ const ProgressModule = {
       }
     }
 
-    new Chart(ctx, {
+    this._chart = new Chart(ctx, {
       type: "line",
       data: {
         labels: labels,
@@ -252,28 +282,27 @@ const ProgressModule = {
   },
 
   renderRadarChart(allLogs) {
+    this._destroyChart();
     const ctx = document.getElementById("progressChart").getContext("2d");
     
-    // 计算各模块的正确率
-    const modules = {
-      "语法": {correct: 0, total: 0},
-      "阅读": {correct: 0, total: 0},
-      "听力": {correct: 0, total: 0},
-      "词汇": {correct: 0, total: 0},
-      "口语": {correct: 0, total: 0}
-    };
+    // 只画有真实数据来源的模块；缺数据画 0 并标出来，不要用 50 假装"中等水平"
+    const modules = {};
+    this._radarAxes.forEach(a => { modules[a.name] = { correct: 0, total: 0 }; });
 
     allLogs.forEach(log => {
-      if (log.grammar) {modules["语法"].total += log.grammar; modules["语法"].correct += (log.grammarCorrect||0);}
-      if (log.reading) {modules["阅读"].total += log.reading; modules["阅读"].correct += (log.readingCorrect||0);}
-      if (log.listening) {modules["听力"].total += log.listening; modules["听力"].correct += (log.listeningCorrect||0);}
+      this._radarAxes.forEach(a => {
+        if (log[a.count]) {
+          modules[a.name].total += log[a.count];
+          modules[a.name].correct += (log[a.correct] || 0);
+        }
+      });
     });
 
     const data = Object.values(modules).map(m => 
-      m.total > 0 ? Math.round((m.correct / m.total) * 100) : 50
+      m.total > 0 ? Math.round((m.correct / m.total) * 100) : 0
     );
 
-    new Chart(ctx, {
+    this._chart = new Chart(ctx, {
       type: "radar",
       data: {
         labels: Object.keys(modules),
@@ -299,6 +328,7 @@ const ProgressModule = {
   },
 
   renderHeatmapChart(allLogs) {
+    this._destroyChart();
     const ctx = document.getElementById("progressChart").getContext("2d");
     
     // 创建最近12周的数据
@@ -309,11 +339,10 @@ const ProgressModule = {
       for (let d = 0; d < 7; d++) {
         const date = new Date();
         date.setDate(date.getDate() - (w * 7 + (6 - d)));
-        const dateStr = date.toISOString().split("T")[0];
+        const dateStr = Utils.dateKey(date);
         
         const dayLog = allLogs.find(log => log.date === dateStr);
-        const total = dayLog ? 
-          (dayLog.grammar||0) + (dayLog.reading||0) + (dayLog.listening||0) : 0;
+        const total = dayLog ? this._b2Count(dayLog) : 0;
         weekData.push(total);
       }
       weeks.push(weekData);
@@ -327,7 +356,7 @@ const ProgressModule = {
       values.push(weeks[i].reduce((a,b) => a+b, 0));
     }
 
-    new Chart(ctx, {
+    this._chart = new Chart(ctx, {
       type: "bar",
       data: {
         labels: labels,

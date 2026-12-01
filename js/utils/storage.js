@@ -7,7 +7,8 @@
 
 // ===== IndexedDB 封装 =====
 const DB_NAME = "learnitalian_db";
-const DB_VERSION = 2;
+// v3 加了 writings / speaking（写作、口语的练习记录落库，才有历史可回看）
+const DB_VERSION = 4;
 const STORES = {
   progress: "progress",       // 学习进度
   mistakes: "mistakes",       // 错题本
@@ -15,6 +16,8 @@ const STORES = {
   settings: "settings",       // 用户设置
   dailyTasks: "dailyTasks",   // 每日任务
   studyLog: "studyLog",       // 学习日志（每日学习时长/题量）
+  writings: "writings",       // 写作练习：作文原文 + AI 批改结果
+  speaking: "speaking",       // 口语练习：对话记录 + AI 评估
   pendingSync: "pendingSync", // 待同步队列
   // TOLC-I 专用 stores
   tolciProgress: "tolciProgress",       // TOLC-I 答题进度
@@ -207,13 +210,12 @@ const Storage = {
         // 合并：以 Firestore 为准，合并本地新增
         const merged = new Map();
         localData.forEach(d => merged.set(d.id || JSON.stringify(d), d));
-        fsData.forEach(d => {
-          if (d.id) {
-            merged.set(d.id, d);
-            // 更新本地缓存
-            idbSet(storeName, d.id, d);
-          }
-        });
+        for (const d of fsData) {
+          if (!d.id) continue;
+          merged.set(d.id, d);
+          // 更新本地缓存（await，否则异常变成未处理的 Promise 拒绝）
+          await idbSet(storeName, d.id, d);
+        }
         return Array.from(merged.values());
       }
     }
@@ -236,8 +238,13 @@ const Storage = {
     }
   },
 
-  // 添加到同步队列
+  // 添加到同步队列（读-改-写串行化，避免并发写互相覆盖）
   async addToSyncQueue(storeName, key, data) {
+    this._syncQueueLock = (this._syncQueueLock || Promise.resolve()).then(() => this._enqueueSync(storeName, key, data));
+    return this._syncQueueLock;
+  },
+
+  async _enqueueSync(storeName, key, data) {
     const queue = await idbGet(STORES.pendingSync, "queue") || [];
     queue.push({ storeName, key, data, timestamp: Date.now() });
     await idbSet(STORES.pendingSync, "queue", queue);

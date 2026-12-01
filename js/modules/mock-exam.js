@@ -15,6 +15,7 @@ const MockExamModule = {
         <h2 class="anim-fade-in-up" style="margin-bottom:8px">模拟考试</h2>
         <p class="text-muted anim-fade-in-up delay-1" style="margin-bottom:24px">全仿真限时模拟，自动算分与解析</p>
         <div id="examList"></div>
+        <div id="examHistory"></div>
       </div>
     `;
 
@@ -47,13 +48,57 @@ const MockExamModule = {
         el.classList.remove("anim-hidden");
       });
     });
+
+    this.renderHistory(container);
+  },
+
+  // 历次模考成绩（交卷时写进 progress store 的 mockresult_* 记录）
+  async renderHistory(container) {
+    const box = container.querySelector("#examHistory");
+    if (!box) return;
+
+    let all = [];
+    try {
+      all = await window.IDB.getAll(window.IDB.STORES.progress);
+    } catch { return; }
+
+    const results = all
+      .filter(r => r && r.accuracy !== undefined && r.total !== undefined)
+      .sort((a, b) => (b.date || 0) - (a.date || 0))
+      .slice(0, 10);
+
+    if (results.length === 0) return;
+    if (!box.isConnected) return;
+
+    box.innerHTML = `
+      <h3 style="margin:32px 0 16px" class="anim-fade-in-up">历次成绩</h3>
+      ${results.map(r => `
+        <div class="card" style="margin-bottom:12px">
+          <div class="card-body" style="padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <div>
+              <div style="font-weight:600;margin-bottom:2px">${Utils.escapeHtml(r.exam || "模考")}</div>
+              <div style="font-size:12px;color:var(--text-muted)">
+                ${r.date ? Utils.dateKey(new Date(r.date)) : ""} · ${r.correct}/${r.total} · 用时 ${Utils.formatTime(r.timeSpent || 0)}
+              </div>
+            </div>
+            <div style="font-size:22px;font-weight:700;font-family:var(--font-serif);color:${r.accuracy >= 80 ? "var(--color-success)" : r.accuracy >= 60 ? "var(--color-warning)" : "var(--color-error)"}">${r.accuracy}%</div>
+          </div>
+        </div>
+      `).join("")}
+    `;
+  },
+
+  // 模考只出选择题，填空/简答/匹配没有选项，渲染出来无法作答
+  isAnswerable(q) {
+    return q.type === "choice" || q.type === "truefalse";
   },
 
   startExam(exam) {
     // 从各数据源抽题组卷
-    const grammarQs = (window.GrammarData?.questions ? Object.values(window.GrammarData.questions).flat() : []).slice(0, 10);
-    const readingQs = (window.ReadingData?.passages || []).flatMap(p => p.questions).slice(0, 10);
-    const listeningQs = (window.ListeningData?.passages || []).flatMap(p => p.questions).slice(0, 10);
+    const pick = (list, n) => Utils.shuffle(list.filter(q => this.isAnswerable(q))).slice(0, n);
+    const grammarQs = pick(window.GrammarData?.questions ? Object.values(window.GrammarData.questions).flat() : [], 10);
+    const readingQs = pick((window.ReadingData?.passages || []).flatMap(p => p.questions), 10);
+    const listeningQs = pick((window.ListeningData?.passages || []).flatMap(p => p.questions), 10);
 
     const allQuestions = Utils.shuffle([...grammarQs, ...readingQs, ...listeningQs]).slice(0, 30);
 
@@ -62,29 +107,64 @@ const MockExamModule = {
       return;
     }
 
+    const duration = exam.duration * 60 * 1000;
     this._currentExam = {
       ...exam,
       questions: allQuestions,
       startTime: Date.now(),
-      duration: exam.duration * 60 * 1000
+      endTime: Date.now() + duration,
+      duration
     };
+    this._currentQIndex = 0;
+    this._answers = [];
+    this._lastResult = null;
 
     App.navigate("mockexam-take");
   },
 
+  // 考试进度落 sessionStorage，刷新/切走回来能接着考
+  saveExam() {
+    try {
+      sessionStorage.setItem("mockExamState", JSON.stringify({
+        exam: this._currentExam,
+        index: this._currentQIndex,
+        answers: this._answers
+      }));
+    } catch { /* 存不下就算了，不影响考试 */ }
+  },
+
+  restoreExam() {
+    try {
+      const raw = sessionStorage.getItem("mockExamState");
+      if (!raw) return false;
+      const s = JSON.parse(raw);
+      if (!s.exam || !s.exam.questions) return false;
+      this._currentExam = s.exam;
+      this._currentQIndex = s.index || 0;
+      this._answers = s.answers || [];
+      return true;
+    } catch {
+      return false;
+    }
+  },
+
+  clearExamState() {
+    try { sessionStorage.removeItem("mockExamState"); } catch { /* noop */ }
+  },
+
   async renderExam(container) {
-    const exam = this._currentExam;
-    if (!exam) {
+    if (!this._currentExam && !this.restoreExam()) {
       App.navigate("mockexam");
       return;
     }
 
-    this._currentQIndex = 0;
-    this._answers = [];
-    this._examStartTime = Date.now();
+    const exam = this._currentExam;
+    this._examStartTime = exam.startTime || Date.now();
+    if (this._currentQIndex >= exam.questions.length) this._currentQIndex = 0;
+    if (!Array.isArray(this._answers)) this._answers = [];
 
     this.renderExamQuestion(container);
-    this.startTimer(exam.duration);
+    this.startTimer(Math.max(0, exam.endTime - Date.now()));
   },
 
   renderExamQuestion(container) {
@@ -110,14 +190,21 @@ const MockExamModule = {
         </div>
 
         <div class="quiz-card anim-fade-in-up" id="examCard">
-          <div class="quiz-question">${q.question.replace(/\n/g, "<br>")}</div>
+          <div class="quiz-question">${Utils.escapeHtml(q.question).replace(/\n/g, "<br>")}</div>
           <div class="quiz-options" id="examOptions">
-            ${(q.options || []).map((opt, i) => `
-              <button class="quiz-option" data-index="${i}">
-                <span class="quiz-option-letter">${"ABCDE"[i]}</span>
-                <span>${Utils.escapeHtml(opt)}</span>
-              </button>
-            `).join("")}
+            ${q.type === "truefalse"
+              ? [["T", "Vero（正确）"], ["F", "Falso（错误）"]].map(([letter, label], i) => `
+                  <button class="quiz-option" data-index="${i}">
+                    <span class="quiz-option-letter">${letter}</span>
+                    <span>${label}</span>
+                  </button>
+                `).join("")
+              : (q.options || []).map((opt, i) => `
+                  <button class="quiz-option" data-index="${i}">
+                    <span class="quiz-option-letter">${"ABCDE"[i]}</span>
+                    <span>${Utils.escapeHtml(opt)}</span>
+                  </button>
+                `).join("")}
           </div>
         </div>
 
@@ -137,9 +224,11 @@ const MockExamModule = {
     }
     const isCorrect = selectedIndex === correctIndex;
 
+    // truefalse 没有 options 数组，用和按钮一致的文字，错题本里才看得出选的是 Vero 还是 Falso
+    const optionTexts = q.type === "truefalse" ? ["Vero（正确）", "Falso（错误）"] : (q.options || []);
     const options = document.querySelectorAll("#examOptions .quiz-option");
     options.forEach(o => o.classList.add("disabled"));
-    options[selectedIndex].classList.add(isCorrect ? "correct" : "incorrect");
+    options[selectedIndex]?.classList.add(isCorrect ? "correct" : "incorrect");
     if (!isCorrect) options[correctIndex]?.classList.add("correct");
 
     document.getElementById("examCard").classList.add(isCorrect ? "anim-correct" : "anim-error");
@@ -150,7 +239,10 @@ const MockExamModule = {
       correct: correctIndex,
       isCorrect,
       question: q.question,
-      explanation: q.explanation
+      explanation: q.explanation,
+      selectedText: optionTexts[selectedIndex] || "",
+      correctText: optionTexts[correctIndex] || "",
+      options: optionTexts
     });
 
     if (!isCorrect) {
@@ -158,8 +250,8 @@ const MockExamModule = {
         module: "mockexam",
         topic: q.topic || "",
         question: q.question,
-        userAnswer: q.options ? q.options[selectedIndex] : "",
-        correctAnswer: q.options ? q.options[correctIndex] : "",
+        userAnswer: optionTexts[selectedIndex] || "",
+        correctAnswer: optionTexts[correctIndex] || "",
         explanation: q.explanation || ""
       });
     }
@@ -181,21 +273,31 @@ const MockExamModule = {
       `;
     }
 
+    this.saveExam();
     feedback.scrollIntoView({ behavior: "smooth" });
   },
 
   nextExamQuestion() {
     this._currentQIndex++;
+    this.saveExam();
     this.renderExamQuestion(document.getElementById("mainContent"));
   },
 
   startTimer(durationMs) {
+    // 旧定时器不先清掉，来回切页面会叠出多个 interval，到点会重复交卷
+    if (this._timerInterval) clearInterval(this._timerInterval);
     const endTime = Date.now() + durationMs;
     this._timerInterval = setInterval(() => {
       const remaining = Math.max(0, endTime - Date.now());
       const min = Math.floor(remaining / 60000);
       const sec = Math.floor((remaining % 60000) / 1000);
       const el = document.getElementById("examTimer");
+      if (!el) {
+        // 已经切到别的页面了：停表即可，endTime 是绝对时间，回来重新 startTimer 就接着倒数
+        clearInterval(this._timerInterval);
+        this._timerInterval = null;
+        return;
+      }
       if (el) {
         el.textContent = `⏱ ${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
         if (remaining < 300000) {
@@ -212,10 +314,15 @@ const MockExamModule = {
   },
 
   finishExam() {
-    if (this._timerInterval) clearInterval(this._timerInterval);
+    if (this._timerInterval) {
+      clearInterval(this._timerInterval);
+      this._timerInterval = null;
+    }
 
     const exam = this._currentExam;
-    const total = this._answers.length;
+    if (!exam) return;
+    // 分母用整卷题数，没答的也算错，否则答 5 题交卷能显示 100%
+    const total = exam.questions.length;
     const correct = this._answers.filter(a => a.isCorrect).length;
     const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
     const timeSpent = Math.round((Date.now() - this._examStartTime) / 1000);
@@ -228,14 +335,25 @@ const MockExamModule = {
       date: Date.now()
     });
 
-    Utils.recordStudyLog("mockExam", total, timeSpent, correct);
+    Utils.recordStudyLog("mockExam", this._answers.length, timeSpent, correct);
 
-    this._lastResult = { exam: exam.name, total, correct, accuracy, timeSpent, answers: this._answers, questions: exam.questions };
+    this._lastResult = { exam: exam.name, total, correct, accuracy, timeSpent, answers: this._answers };
+    try {
+      sessionStorage.setItem("mockExamResult", JSON.stringify(this._lastResult));
+    } catch { /* 存不下就只靠内存 */ }
+    this._currentExam = null;
+    this.clearExamState();
     App.navigate("mockexam-result");
   },
 
   renderResult(container) {
-    const r = this._lastResult;
+    let r = this._lastResult;
+    if (!r) {
+      try {
+        const raw = sessionStorage.getItem("mockExamResult");
+        if (raw) r = JSON.parse(raw);
+      } catch { /* 忽略损坏数据 */ }
+    }
     if (!r) {
       App.navigate("mockexam");
       return;
@@ -275,8 +393,8 @@ const MockExamModule = {
         <div class="card-body" style="padding:16px 20px">
           <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">第 ${i + 1} 道错题</div>
           <p style="font-weight:600;margin-bottom:8px">${Utils.escapeHtml(a.question)}</p>
-          <p style="color:var(--color-error);font-size:14px;margin-bottom:4px">你的答案：${a.selected !== undefined ? String.fromCharCode(65 + a.selected) : "未答"}</p>
-          <p style="color:var(--color-success);font-size:14px;margin-bottom:8px">正确答案：${String.fromCharCode(65 + a.correct)}</p>
+          <p style="color:var(--color-error);font-size:14px;margin-bottom:4px">你的答案：${a.selectedText ? Utils.escapeHtml(a.selectedText) : "未答"}</p>
+          <p style="color:var(--color-success);font-size:14px;margin-bottom:8px">正确答案：${Utils.escapeHtml(a.correctText || "")}</p>
           ${a.explanation ? `<div class="explanation-card error-explanation" style="margin-top:8px"><p>${Utils.escapeHtml(a.explanation)}</p></div>` : ""}
         </div>
       `;

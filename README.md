@@ -15,11 +15,11 @@
 - 📖 **语法练习** - 虚拟式、远过去时、条件句等 B2 核心语法
 - 📰 **阅读理解** - 社科、文化、新闻等多主题阅读训练
 - 🎧 **听力理解** - TTS 生成的意大利语听力
-- ✍️ **写作练习** - AI 逐句批改（DeepSeek API）
-- 🗣️ **口语模拟** - AI 考官对话
-- 🃏 **词汇闪卡** - 艾宾浩斯遗忘曲线间隔重复（500+词库）
+- ✍️ **写作练习** - AI 逐句批改（DeepSeek API），作文与批改结果存档可回看
+- 🗣️ **口语模拟** - AI 考官对话，练完出一份 B2 评估并留下记录
+- 🃏 **词汇闪卡** - 间隔重复（510 词库，改良版 SM-2 排程）
 - 📝 **听写练习** - 逐词对比评分
-- 🔄 **动词变位** - 限时变位练习
+- 🔄 **动词变位** - 99 个常用动词变位练习
 - 🔗 **介词搭配** - 介词和固定搭配专项
 - 🏛️ **文化阅读** - 意大利历史、艺术、社会习俗
 - 💡 **考试攻略** - CILS/CELI/PLIDA 题型与技巧
@@ -51,7 +51,7 @@ cd LearnIT
 使用任意静态服务器运行：
 
 ```bash
-git# Python
+# Python
 python -m http.server 8000
 
 # Node.js
@@ -86,6 +86,19 @@ const firebaseConfig = {
 localStorage.setItem('deepseek_api_key', 'sk-...');
 ```
 
+## ⚠️ 已知限制
+
+这是一份可以跑的完整应用，但下面这些地方仍然是简化实现，用之前先知道：
+
+- **写作 / 口语的批改都依赖 DeepSeek Key**。没有 Key 时写作发不出去、口语只有对话没有评估；写作历史和口语历史分别存在 IndexedDB 的 `writings` / `speaking` 里，只保留最近 10 条（页面只列 10 条，库里不删）。
+- **B2 三套模考（CILS / CELI / PLIDA）内容相同**。代码里只有名称和时长不同（180 / 165 / 170 分钟），实际试卷都是从语法、阅读、听力里各抽 10 题混组的，不按真实题型结构分卷。
+- **图表数据依赖答题时长**。做题速度曲线按每题耗时算，如果某次走了"跳转刷新"之类的非常规路径没记到时长，那个点会缺。
+- **音频是浏览器 TTS 合成**，不是真人录音，音色取决于系统装的语音包；"只播一遍"是前端限制，刷新页面可以重听。
+- **本地模式密码**用 PBKDF2-SHA256 加盐哈希保存在 localStorage（老版本 btoa 数据会在登录时自动升级）。这不是真正的账号体系，换浏览器/清缓存即丢，只适合自己一台设备用。
+- **AI 功能需要自备 API Key**，在设置页填 DeepSeek Key；也可以部署 `api/ai.js` 并把 Key 放在环境变量 `DEEPSEEK_API_KEY` 里。该接口没有登录鉴权，公开部署时请设置 `API_PROXY_TOKEN` 并只自用。
+- **TOLC-I 逻辑题库**有 77 道题，其中数字序列类题目以填空方式作答（匹配题和简答题的判分逻辑见 `js/modules/quiz-engine.js`）。
+- 前端没有构建步骤，也没有单元测试；`tests/` 下有一套 jsdom 冒烟脚本（30 条路由 + 12 项关键交互），跑法见 [tests/README.md](tests/README.md)。它只验证"不报错、不白屏"，不验证样式和数据正确性。
+
 ## 📦 部署
 
 ### Vercel 部署
@@ -118,43 +131,56 @@ vercel --prod
 - **Chrome/Edge**: 地址栏右侧安装图标
 - **Safari**: 分享按钮 > 添加到主屏幕
 
-安装后可离线使用，答题记录在联网后自动同步。
+首次访问会把全部静态资源预缓存下来，之后断网也能打开并继续刷题；答题记录写在 IndexedDB，联网后自动同步到 Firestore（若已配置）。更新代码后记得改 `service-worker.js` 里的 `CACHE_NAME` 版本号，否则浏览器可能继续用旧缓存。
 
 ## 📂 项目结构
 
 ```
 LearnIT/
-├── app.html              # 主应用页面
-├── index.html            # 登录页
+├── app.html              # 主应用页面（一次性加载全部模块脚本）
+├── index.html            # 登录 / 注册页
+├── offline.html          # 离线兜底页
 ├── manifest.json         # PWA 配置
 ├── service-worker.js     # PWA 离线缓存
-├── vercel.json           # Vercel 配置
+├── vercel.json           # 缓存头配置
+├── api/
+│   └── ai.js             # DeepSeek 中转（Serverless，可选）
 ├── css/
 │   ├── theme.css         # 主题变量
 │   ├── animations.css    # 动画效果
+│   ├── polish.css        # 细节打磨
 │   └── style.css         # 主样式
 ├── js/
-│   ├── app.js            # 主应用逻辑
+│   ├── app.js            # 主应用逻辑（路由、导航）
 │   ├── auth.js           # 认证模块
 │   ├── firebase-config.js # Firebase 配置
 │   ├── data/             # B2 学习数据
-│   │   ├── grammar-data.js
-│   │   ├── reading-data.js
-│   │   ├── vocabulary.js
-│   │   └── ...
-│   ├── modules/          # B2 功能模块
+│   │   ├── grammar-data.js      # 8 分类 177 题
+│   │   ├── reading-data.js      # 27 篇 129 题
+│   │   ├── listening-data.js    # 28 段 165 题
+│   │   ├── vocabulary.js        # 10 主题 510 词
+│   │   ├── conjugation-data.js  # 99 个动词
+│   │   ├── prepositions-data.js # 4 分类 50 题
+│   │   ├── culture-data.js      # 文化阅读
+│   │   └── exam-tips-data.js    # 三套考试攻略
+│   ├── modules/          # B2 功能模块（18 个）
+│   │   ├── quiz-engine.js       # 答题引擎，被语法/阅读/听力共用
 │   │   ├── home.js
 │   │   ├── grammar.js
 │   │   ├── progress.js
 │   │   └── ...
 │   ├── tolci/            # TOLC-I 模块
-│   │   ├── data/         # TOLC-I 题库
-│   │   └── tolci-*.js    # TOLC-I 功能
+│   │   ├── data/         # TOLC-I 题库（5 科）
+│   │   └── tolci-*.js    # TOLC-I 功能（7 个）
 │   └── utils/            # 工具函数
-│       ├── storage.js    # IndexedDB 存储
-│       ├── sm2.js        # 间隔重复算法
+│       ├── storage.js    # IndexedDB + Firestore 双写
+│       ├── sm2.js        # 间隔重复算法（改良版 SM-2）
 │       └── helpers.js
-└── icons/                # PWA 图标
+├── icons/
+│   └── icon.svg
+└── tests/                # jsdom 冒烟测试（不参与部署）
+    ├── smoke.mjs         # 30 条路由冒烟
+    └── interact.mjs      # 12 项关键交互冒烟
 ```
 
 ## ⚙️ 技术栈

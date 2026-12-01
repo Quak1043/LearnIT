@@ -46,7 +46,7 @@ const TolciTasksModule = {
    */
   async render(container) {
     const today = new Date();
-    const todayStr = today.toISOString().split("T")[0];
+    const todayStr = Utils.dateKey(today);
     const weekDays = ["周日","周一","周二","周三","周四","周五","周六"];
     const dayName = weekDays[today.getDay()];
 
@@ -178,7 +178,7 @@ const TolciTasksModule = {
    * 切换任务完成状态
    */
   async _toggleTask(taskId) {
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = Utils.dateKey();
     const key = `tolci_tasks_${todayStr}`;
     let dayData = await window.IDB.get("tolciTasks", key) || {
       id: key,
@@ -298,6 +298,7 @@ const TolciTasksModule = {
    */
   _startStudyMode(container, task) {
     const state = this._studyState;
+    state.container = container;
     state.active = true;
     state.task = task;
     state.mode = "pomodoro";
@@ -408,7 +409,11 @@ const TolciTasksModule = {
         return;
       }
 
-      if (state.mode === "free") return;
+      // 纯计时模式没有剩余时间，但仍要刷新计时显示，否则时钟永远停在 00:00
+      if (state.mode === "free") {
+        this._updateTimerDisplay();
+        return;
+      }
 
       state.remaining--;
       this._updateTimerDisplay();
@@ -505,6 +510,16 @@ const TolciTasksModule = {
   },
 
   /**
+   * 学习模式的结果页要写进全屏层里的 #studyContent，
+   * 写 #mainContent 会被 z-index:9999 的全屏层盖住，用户什么也看不到
+   */
+  _studyLayerContent() {
+    const layer = document.getElementById("studyMode");
+    const inner = layer && layer.querySelector("#studyContent");
+    return inner || this._studyState.container || document.getElementById("mainContent");
+  },
+
+  /**
    * 学习完成
    */
   _studyComplete(reason) {
@@ -513,7 +528,7 @@ const TolciTasksModule = {
 
     const elapsed = Math.floor((Date.now() - state.startTime - state.totalPauseTime) / 1000);
 
-    const container = document.getElementById("mainContent");
+    const container = this._studyLayerContent();
     container.innerHTML = `
       <div class="container-narrow">
         <div class="card anim-pop-in" style="text-align:center;padding:48px 24px">
@@ -545,13 +560,40 @@ const TolciTasksModule = {
     const state = this._studyState;
     if (state.timer) clearInterval(state.timer);
 
-    // 标记任务完成
+    // 只补记"完成"，不要无条件翻转：_toggleTask 是勾选开关，
+    // 已经完成过的任务再进来退出一次会变回未完成
     if (state.task) {
-      this._toggleTask(state.task.id).catch(() => {});
+      this._markTaskDone(state.task.id);
     }
 
+    const target = this._studyState.container || document.getElementById("mainContent");
     state.active = false;
-    this.render(document.getElementById("mainContent"));
+    this._studyState.task = null;
+    this._studyState.container = null;
+    this.render(target);
+  },
+
+  /**
+   * 只置为已完成（幂等）
+   */
+  async _markTaskDone(taskId) {
+    const todayStr = Utils.dateKey();
+    const key = `tolci_tasks_${todayStr}`;
+    const dayData = await window.IDB.get("tolciTasks", key) || {
+      id: key, date: todayStr, completedTasks: {}, taskProgress: {}
+    };
+    if (dayData.completedTasks[taskId]) return;
+    dayData.completedTasks[taskId] = true;
+    await window.IDB.set("tolciTasks", key, dayData);
+  },
+
+  /**
+   * 学习模式里每答一题调一次（由练习模块回调）
+   */
+  noteAnswered() {
+    if (this._studyState && this._studyState.active) {
+      this._studyState.completed = (this._studyState.completed || 0) + 1;
+    }
   },
 
   /**
@@ -564,14 +606,14 @@ const TolciTasksModule = {
 
     Utils.toast("暂停超过5分钟，学习已自动作废", "warning", 5000);
 
-    const container = document.getElementById("mainContent");
+    const container = this._studyLayerContent();
     container.innerHTML = `
       <div class="container-narrow">
         <div class="card anim-pop-in" style="text-align:center;padding:48px 24px">
           <div style="font-size:48px;margin-bottom:16px">⏸️</div>
           <h2 style="margin-bottom:8px">学习已暂停超时</h2>
           <p class="text-muted" style="margin-bottom:24px">暂停超过5分钟，本次学习已自动作废</p>
-          <button class="btn btn-primary" onclick="TolciTasksModule.render(document.getElementById('mainContent'))">返回任务列表</button>
+          <button class="btn btn-primary" onclick="TolciTasksModule._exitStudyMode()">返回任务列表</button>
         </div>
       </div>
     `;

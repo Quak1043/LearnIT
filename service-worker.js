@@ -3,22 +3,68 @@
 // PWA 离线缓存与性能优化
 // ============================================
 
-const CACHE_NAME = 'learnit-v1';
-const RUNTIME_CACHE = 'learnit-runtime-v1';
+const CACHE_NAME = 'learnit-v2';
+const RUNTIME_CACHE = 'learnit-runtime-v2';
 
 // 需要缓存的静态资源
+// 预缓存清单必须覆盖 app.html 真正引用的每个脚本和样式表，
+// 否则断网时这些资源没人缓存，页面直接白屏。
 const PRECACHE_URLS = [
   '/',
   '/index.html',
   '/app.html',
-  '/css/theme.css',
+  '/offline.html',
+  '/manifest.json',
+  '/favicon.svg',
   '/css/animations.css',
+  '/css/polish.css',
   '/css/style.css',
+  '/css/theme.css',
   '/js/firebase-config.js',
+  '/js/auth.js',
   '/js/utils/storage.js',
   '/js/utils/sm2.js',
   '/js/utils/helpers.js',
-  '/manifest.json'
+  '/js/data/grammar-data.js',
+  '/js/data/reading-data.js',
+  '/js/data/listening-data.js',
+  '/js/data/vocabulary.js',
+  '/js/data/conjugation-data.js',
+  '/js/data/prepositions-data.js',
+  '/js/data/culture-data.js',
+  '/js/data/exam-tips-data.js',
+  '/js/tolci/data/tolci-math-data.js',
+  '/js/tolci/data/tolci-logic-data.js',
+  '/js/tolci/data/tolci-physics-data.js',
+  '/js/tolci/data/tolci-chemistry-data.js',
+  '/js/tolci/data/tolci-reading-data.js',
+  '/js/tolci/data/tolci-vocab-data.js',
+  '/js/modules/quiz-engine.js',
+  '/js/modules/home.js',
+  '/js/modules/grammar.js',
+  '/js/modules/reading.js',
+  '/js/modules/listening.js',
+  '/js/modules/writing.js',
+  '/js/modules/speaking.js',
+  '/js/modules/flashcards.js',
+  '/js/modules/mock-exam.js',
+  '/js/modules/mistakes.js',
+  '/js/modules/progress.js',
+  '/js/modules/daily-tasks.js',
+  '/js/modules/dictation.js',
+  '/js/modules/conjugation.js',
+  '/js/modules/prepositions.js',
+  '/js/modules/culture.js',
+  '/js/modules/exam-tips.js',
+  '/js/modules/settings.js',
+  '/js/tolci/tolci-home.js',
+  '/js/tolci/tolci-practice.js',
+  '/js/tolci/tolci-mockexam.js',
+  '/js/tolci/tolci-vocab.js',
+  '/js/tolci/tolci-progress.js',
+  '/js/tolci/tolci-tasks.js',
+  '/js/tolci/tolci-context-menu.js',
+  '/js/app.js'
 ];
 
 // 安装事件 - 缓存核心资源
@@ -153,26 +199,14 @@ async function networkFirst(request) {
   }
 }
 
-// 后台同步（可选功能）
-self.addEventListener('sync', (event) => {
-  if (event.tag === 'sync-data') {
-    event.waitUntil(syncData());
-  }
-});
-
-async function syncData() {
-  // 同步 IndexedDB 中的待同步数据到服务器
-  console.log('[SW] 后台同步数据');
-}
-
 // 推送通知（可选功能）
 self.addEventListener('push', (event) => {
   if (event.data) {
     const data = event.data.json();
     const options = {
       body: data.body,
-      icon: '/icons/icon-192.png',
-      badge: '/icons/icon-72.png',
+      icon: '/icons/icon.svg',
+      badge: '/icons/icon.svg',
       vibrate: [100, 50, 100],
       data: {
         url: data.url || '/'

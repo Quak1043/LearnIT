@@ -20,7 +20,7 @@ const ConjugationModule = {
     container.innerHTML = `
       <div class="container container-narrow">
         <h2 style="margin-bottom:8px" class="anim-fade-in-up">动词变位</h2>
-        <p class="text-muted anim-fade-in-up delay-1" style="margin-bottom:24px">随机抽取动词进行限时变位练习</p>
+        <p class="text-muted anim-fade-in-up delay-1" style="margin-bottom:24px">随机抽取动词进行变位练习</p>
 
         <div class="card anim-fade-in-up delay-2" style="margin-bottom:20px">
           <div class="card-body" style="text-align:center">

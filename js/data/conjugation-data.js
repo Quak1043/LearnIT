@@ -8,7 +8,7 @@ window.ConjugationData = {
   verbs: [
     // ===== 不规则动词 =====
     {
-      infinitive: "essere“, conjugation: ”irr.“, meaning: ”是",
+      infinitive: "essere", conjugation: "irr.", meaning: "是",
       tenses: {
         "presente": {"io": "sono", "tu": "sei", "lui/lei": "è", "noi": "siamo", "voi": "siete", "loro": "sono"},
         "passato_prossimo": {"io": "sono stato", "tu": "sei stato", "lui/lei": "è stato", "noi": "siamo stati", "voi": "siete stati", "loro": "sono stati"},
@@ -20,7 +20,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "avere“, conjugation: ”irr.“, meaning: ”有",
+      infinitive: "avere", conjugation: "irr.", meaning: "有",
       tenses: {
         "presente": {"io": "ho", "tu": "hai", "lui/lei": "ha", "noi": "abbiamo", "voi": "avete", "loro": "hanno"},
         "passato_prossimo": {"io": "ho avuto", "tu": "hai avuto", "lui/lei": "ha avuto", "noi": "abbiamo avuto", "voi": "avete avuto", "loro": "hanno avuto"},
@@ -32,7 +32,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "andare“, conjugation: ”irr.“, meaning: ”去",
+      infinitive: "andare", conjugation: "irr.", meaning: "去",
       tenses: {
         "presente": {"io": "vado", "tu": "vai", "lui/lei": "va", "noi": "andiamo", "voi": "andate", "loro": "vanno"},
         "passato_prossimo": {"io": "sono andato", "tu": "sei andato", "lui/lei": "è andato", "noi": "siamo andati", "voi": "siete andati", "loro": "sono andati"},
@@ -44,7 +44,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "fare“, conjugation: ”irr.“, meaning: ”做",
+      infinitive: "fare", conjugation: "irr.", meaning: "做",
       tenses: {
         "presente": {"io": "faccio", "tu": "fai", "lui/lei": "fa", "noi": "facciamo", "voi": "fate", "loro": "fanno"},
         "passato_prossimo": {"io": "ho fatto", "tu": "hai fatto", "lui/lei": "ha fatto", "noi": "abbiamo fatto", "voi": "avete fatto", "loro": "hanno fatto"},
@@ -56,7 +56,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "dire“, conjugation: ”irr.“, meaning: ”说",
+      infinitive: "dire", conjugation: "irr.", meaning: "说",
       tenses: {
         "presente": {"io": "dico", "tu": "dici", "lui/lei": "dice", "noi": "diciamo", "voi": "dite", "loro": "dicono"},
         "passato_prossimo": {"io": "ho detto", "tu": "hai detto", "lui/lei": "ha detto", "noi": "abbiamo detto", "voi": "avete detto", "loro": "hanno detto"},
@@ -68,7 +68,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "venire“, conjugation: ”irr.“, meaning: ”来",
+      infinitive: "venire", conjugation: "irr.", meaning: "来",
       tenses: {
         "presente": {"io": "vengo", "tu": "vieni", "lui/lei": "viene", "noi": "veniamo", "voi": "venite", "loro": "vengono"},
         "passato_prossimo": {"io": "sono venuto", "tu": "sei venuto", "lui/lei": "è venuto", "noi": "siamo venuti", "voi": "siete venuti", "loro": "sono venuti"},
@@ -80,7 +80,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "dovere“, conjugation: ”irr.“, meaning: ”必须",
+      infinitive: "dovere", conjugation: "irr.", meaning: "必须",
       tenses: {
         "presente": {"io": "devo", "tu": "devi", "lui/lei": "deve", "noi": "dobbiamo", "voi": "dovete", "loro": "devono"},
         "passato_prossimo": {"io": "ho dovuto", "tu": "hai dovuto", "lui/lei": "ha dovuto", "noi": "abbiamo dovuto", "voi": "avete dovuto", "loro": "hanno dovuto"},
@@ -92,7 +92,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "potere“, conjugation: ”irr.“, meaning: ”能、可以",
+      infinitive: "potere", conjugation: "irr.", meaning: "能、可以",
       tenses: {
         "presente": {"io": "posso", "tu": "puoi", "lui/lei": "può", "noi": "possiamo", "voi": "potete", "loro": "possono"},
         "passato_prossimo": {"io": "ho potuto", "tu": "hai potuto", "lui/lei": "ha potuto", "noi": "abbiamo potuto", "voi": "avete potuto", "loro": "hanno potuto"},
@@ -104,7 +104,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "volere“, conjugation: ”irr.“, meaning: ”想要",
+      infinitive: "volere", conjugation: "irr.", meaning: "想要",
       tenses: {
         "presente": {"io": "voglio", "tu": "vuoi", "lui/lei": "vuole", "noi": "vogliamo", "voi": "volete", "loro": "vogliono"},
         "passato_prossimo": {"io": "ho voluto", "tu": "hai voluto", "lui/lei": "ha voluto", "noi": "abbiamo voluto", "voi": "avete voluto", "loro": "hanno voluto"},
@@ -116,7 +116,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "sapere“, conjugation: ”irr.“, meaning: ”知道、会",
+      infinitive: "sapere", conjugation: "irr.", meaning: "知道、会",
       tenses: {
         "presente": {"io": "so", "tu": "sai", "lui/lei": "sa", "noi": "sappiamo", "voi": "sapete", "loro": "sanno"},
         "passato_prossimo": {"io": "ho saputo", "tu": "hai saputo", "lui/lei": "ha saputo", "noi": "abbiamo saputo", "voi": "avete saputo", "loro": "hanno saputo"},
@@ -128,7 +128,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "bere“, conjugation: ”irr.“, meaning: ”喝",
+      infinitive: "bere", conjugation: "irr.", meaning: "喝",
       tenses: {
         "presente": {"io": "bevo", "tu": "bevi", "lui/lei": "beve", "noi": "beviamo", "voi": "bevete", "loro": "bevono"},
         "passato_prossimo": {"io": "ho bevuto", "tu": "hai bevuto", "lui/lei": "ha bevuto", "noi": "abbiamo bevuto", "voi": "avete bevuto", "loro": "hanno bevuto"},
@@ -140,7 +140,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "dare“, conjugation: ”irr.“, meaning: ”给",
+      infinitive: "dare", conjugation: "irr.", meaning: "给",
       tenses: {
         "presente": {"io": "do", "tu": "dai", "lui/lei": "dà", "noi": "diamo", "voi": "date", "loro": "danno"},
         "passato_prossimo": {"io": "ho dato", "tu": "hai dato", "lui/lei": "ha dato", "noi": "abbiamo dato", "voi": "avete dato", "loro": "hanno dato"},
@@ -152,7 +152,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "stare“, conjugation: ”irr.“, meaning: ”停留、处于",
+      infinitive: "stare", conjugation: "irr.", meaning: "停留、处于",
       tenses: {
         "presente": {"io": "sto", "tu": "stai", "lui/lei": "sta", "noi": "stiamo", "voi": "state", "loro": "stanno"},
         "passato_prossimo": {"io": "sono stato", "tu": "sei stato", "lui/lei": "è stato", "noi": "siamo stati", "voi": "siete stati", "loro": "sono stati"},
@@ -164,7 +164,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "uscire“, conjugation: ”irr.“, meaning: ”出去",
+      infinitive: "uscire", conjugation: "irr.", meaning: "出去",
       tenses: {
         "presente": {"io": "esco", "tu": "esci", "lui/lei": "esce", "noi": "usciamo", "voi": "uscite", "loro": "escono"},
         "passato_prossimo": {"io": "sono uscito", "tu": "sei uscito", "lui/lei": "è uscito", "noi": "siamo usciti", "voi": "siete usciti", "loro": "sono usciti"},
@@ -176,7 +176,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "rimanere“, conjugation: ”irr.“, meaning: ”留下、保持",
+      infinitive: "rimanere", conjugation: "irr.", meaning: "留下、保持",
       tenses: {
         "presente": {"io": "rimango", "tu": "rimani", "lui/lei": "rimane", "noi": "rimaniamo", "voi": "rimanete", "loro": "rimangono"},
         "passato_prossimo": {"io": "sono rimasto", "tu": "sei rimasto", "lui/lei": "è rimasto", "noi": "siamo rimasti", "voi": "siete rimasti", "loro": "sono rimasti"},
@@ -188,7 +188,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "piacere“, conjugation: ”irr.“, meaning: ”喜欢（使...喜欢）",
+      infinitive: "piacere", conjugation: "irr.", meaning: "喜欢（使...喜欢）",
       tenses: {
         "presente": {"io": "piaccio", "tu": "piaci", "lui/lei": "piace", "noi": "piacciamo", "voi": "piacete", "loro": "piacciono"},
         "passato_prossimo": {"io": "sono piaciuto", "tu": "sei piaciuto", "lui/lei": "è piaciuto", "noi": "siamo piaciuti", "voi": "siete piaciuti", "loro": "sono piaciuti"},
@@ -200,7 +200,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "vedere“, conjugation: ”irr.“, meaning: ”看见",
+      infinitive: "vedere", conjugation: "irr.", meaning: "看见",
       tenses: {
         "presente": {"io": "vedo", "tu": "vedi", "lui/lei": "vede", "noi": "vediamo", "voi": "vedete", "loro": "vedono"},
         "passato_prossimo": {"io": "ho visto", "tu": "hai visto", "lui/lei": "ha visto", "noi": "abbiamo visto", "voi": "avete visto", "loro": "hanno visto"},
@@ -212,7 +212,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "tenere“, conjugation: ”irr.“, meaning: ”拿着、保持",
+      infinitive: "tenere", conjugation: "irr.", meaning: "拿着、保持",
       tenses: {
         "presente": {"io": "tengo", "tu": "tieni", "lui/lei": "tiene", "noi": "teniamo", "voi": "tenete", "loro": "tengono"},
         "passato_prossimo": {"io": "ho tenuto", "tu": "hai tenuto", "lui/lei": "ha tenuto", "noi": "abbiamo tenuto", "voi": "avete tenuto", "loro": "hanno tenuto"},
@@ -224,7 +224,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "salire“, conjugation: ”irr.“, meaning: ”上、登",
+      infinitive: "salire", conjugation: "irr.", meaning: "上、登",
       tenses: {
         "presente": {"io": "salgo", "tu": "sali", "lui/lei": "sale", "noi": "saliamo", "voi": "salite", "loro": "salgono"},
         "passato_prossimo": {"io": "sono salito", "tu": "sei salito", "lui/lei": "è salito", "noi": "siamo saliti", "voi": "siete saliti", "loro": "sono saliti"},
@@ -236,7 +236,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "scegliere“, conjugation: ”irr.“, meaning: ”选择",
+      infinitive: "scegliere", conjugation: "irr.", meaning: "选择",
       tenses: {
         "presente": {"io": "scelgo", "tu": "scegli", "lui/lei": "sceglie", "noi": "scegliamo", "voi": "scegliete", "loro": "scelgono"},
         "passato_prossimo": {"io": "ho scelto", "tu": "hai scelto", "lui/lei": "ha scelto", "noi": "abbiamo scelto", "voi": "avete scelto", "loro": "hanno scelto"},
@@ -248,7 +248,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "volgere“, conjugation: ”irr.“, meaning: ”转向",
+      infinitive: "volgere", conjugation: "irr.", meaning: "转向",
       tenses: {
         "presente": {"io": "volgo", "tu": "volgi", "lui/lei": "volge", "noi": "volgiamo", "voi": "volgete", "loro": "volgono"},
         "passato_prossimo": {"io": "ho volto", "tu": "hai volto", "lui/lei": "ha volto", "noi": "abbiamo volto", "voi": "avete volto", "loro": "hanno volto"},
@@ -260,7 +260,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "tradurre“, conjugation: ”irr.“, meaning: ”翻译",
+      infinitive: "tradurre", conjugation: "irr.", meaning: "翻译",
       tenses: {
         "presente": {"io": "traduco", "tu": "traduci", "lui/lei": "traduce", "noi": "traduciamo", "voi": "traducete", "loro": "traducono"},
         "passato_prossimo": {"io": "ho tradotto", "tu": "hai tradotto", "lui/lei": "ha tradotto", "noi": "abbiamo tradotto", "voi": "avete tradotto", "loro": "hanno tradotto"},
@@ -272,7 +272,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "porre“, conjugation: ”irr.“, meaning: ”放置",
+      infinitive: "porre", conjugation: "irr.", meaning: "放置",
       tenses: {
         "presente": {"io": "pongo", "tu": "poni", "lui/lei": "pone", "noi": "poniamo", "voi": "ponete", "loro": "pongono"},
         "passato_prossimo": {"io": "ho posto", "tu": "hai posto", "lui/lei": "ha posto", "noi": "abbiamo posto", "voi": "avete posto", "loro": "hanno posto"},
@@ -286,7 +286,7 @@ window.ConjugationData = {
 
     // ===== 第一变位规则动词 (-are) =====
     {
-      infinitive: "parlare“, conjugation: ”1“, meaning: ”说话",
+      infinitive: "parlare", conjugation: "1", meaning: "说话",
       tenses: {
         "presente": {"io": "parlo", "tu": "parli", "lui/lei": "parla", "noi": "parliamo", "voi": "parlate", "loro": "parlano"},
         "passato_prossimo": {"io": "ho parlato", "tu": "hai parlato", "lui/lei": "ha parlato", "noi": "abbiamo parlato", "voi": "avete parlato", "loro": "hanno parlato"},
@@ -298,7 +298,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "mangiare“, conjugation: ”1“, meaning: ”吃",
+      infinitive: "mangiare", conjugation: "1", meaning: "吃",
       tenses: {
         "presente": {"io": "mangio", "tu": "mangi", "lui/lei": "mangia", "noi": "mangiamo", "voi": "mangiate", "loro": "mangiano"},
         "passato_prossimo": {"io": "ho mangiato", "tu": "hai mangiato", "lui/lei": "ha mangiato", "noi": "abbiamo mangiato", "voi": "avete mangiato", "loro": "hanno mangiato"},
@@ -310,7 +310,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "studiare“, conjugation: ”1“, meaning: ”学习",
+      infinitive: "studiare", conjugation: "1", meaning: "学习",
       tenses: {
         "presente": {"io": "studio", "tu": "studi", "lui/lei": "studia", "noi": "studiamo", "voi": "studiate", "loro": "studiano"},
         "passato_prossimo": {"io": "ho studiato", "tu": "hai studiato", "lui/lei": "ha studiato", "noi": "abbiamo studiato", "voi": "avete studiato", "loro": "hanno studiato"},
@@ -322,7 +322,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "lavorare“, conjugation: ”1“, meaning: ”工作",
+      infinitive: "lavorare", conjugation: "1", meaning: "工作",
       tenses: {
         "presente": {"io": "lavoro", "tu": "lavori", "lui/lei": "lavora", "noi": "lavoriamo", "voi": "lavorate", "loro": "lavorano"},
         "passato_prossimo": {"io": "ho lavorato", "tu": "hai lavorato", "lui/lei": "ha lavorato", "noi": "abbiamo lavorato", "voi": "avete lavorato", "loro": "hanno lavorato"},
@@ -334,7 +334,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "comprare“, conjugation: ”1“, meaning: ”买",
+      infinitive: "comprare", conjugation: "1", meaning: "买",
       tenses: {
         "presente": {"io": "compro", "tu": "compri", "lui/lei": "compra", "noi": "compriamo", "voi": "comprate", "loro": "comprano"},
         "passato_prossimo": {"io": "ho comprato", "tu": "hai comprato", "lui/lei": "ha comprato", "noi": "abbiamo comprato", "voi": "avete comprato", "loro": "hanno comprato"},
@@ -346,7 +346,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "cantare“, conjugation: ”1“, meaning: ”唱歌",
+      infinitive: "cantare", conjugation: "1", meaning: "唱歌",
       tenses: {
         "presente": {"io": "canto", "tu": "canti", "lui/lei": "canta", "noi": "cantiamo", "voi": "cantate", "loro": "cantano"},
         "passato_prossimo": {"io": "ho cantato", "tu": "hai cantato", "lui/lei": "ha cantato", "noi": "abbiamo cantato", "voi": "avete cantato", "loro": "hanno cantato"},
@@ -358,7 +358,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "amare“, conjugation: ”1“, meaning: ”爱",
+      infinitive: "amare", conjugation: "1", meaning: "爱",
       tenses: {
         "presente": {"io": "amo", "tu": "ami", "lui/lei": "ama", "noi": "amiamo", "voi": "amate", "loro": "amano"},
         "passato_prossimo": {"io": "ho amato", "tu": "hai amato", "lui/lei": "ha amato", "noi": "abbiamo amato", "voi": "avete amato", "loro": "hanno amato"},
@@ -370,7 +370,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "passare“, conjugation: ”1“, meaning: ”经过、度过",
+      infinitive: "passare", conjugation: "1", meaning: "经过、度过",
       tenses: {
         "presente": {"io": "passo", "tu": "passi", "lui/lei": "passa", "noi": "passiamo", "voi": "passate", "loro": "passano"},
         "passato_prossimo": {"io": "ho passato", "tu": "hai passato", "lui/lei": "ha passato", "noi": "abbiamo passato", "voi": "avete passato", "loro": "hanno passato"},
@@ -382,7 +382,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "molestare“, conjugation: ”1“, meaning: ”打扰",
+      infinitive: "molestare", conjugation: "1", meaning: "打扰",
       tenses: {
         "presente": {"io": "molesto", "tu": "molesti", "lui/lei": "molesta", "noi": "molestiamo", "voi": "molestate", "loro": "molestano"},
         "passato_prossimo": {"io": "ho molestato", "tu": "hai molestato", "lui/lei": "ha molestato", "noi": "abbiamo molestato", "voi": "avete molestato", "loro": "hanno molestato"},
@@ -394,7 +394,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "ricordare“, conjugation: ”1“, meaning: ”记得",
+      infinitive: "ricordare", conjugation: "1", meaning: "记得",
       tenses: {
         "presente": {"io": "ricordo", "tu": "ricordi", "lui/lei": "ricorda", "noi": "ricordiamo", "voi": "ricordate", "loro": "ricordano"},
         "passato_prossimo": {"io": "ho ricordato", "tu": "hai ricordato", "lui/lei": "ha ricordato", "noi": "abbiamo ricordato", "voi": "avete ricordato", "loro": "hanno ricordato"},
@@ -408,7 +408,7 @@ window.ConjugationData = {
 
     // ===== 第二变位规则动词 (-ere) =====
     {
-      infinitive: "credere“, conjugation: ”2“, meaning: ”相信",
+      infinitive: "credere", conjugation: "2", meaning: "相信",
       tenses: {
         "presente": {"io": "credo", "tu": "credi", "lui/lei": "crede", "noi": "crediamo", "voi": "credete", "loro": "credono"},
         "passato_prossimo": {"io": "ho creduto", "tu": "hai creduto", "lui/lei": "ha creduto", "noi": "abbiamo creduto", "voi": "avete creduto", "loro": "hanno creduto"},
@@ -420,7 +420,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "ricevere“, conjugation: ”2“, meaning: ”收到",
+      infinitive: "ricevere", conjugation: "2", meaning: "收到",
       tenses: {
         "presente": {"io": "ricevo", "tu": "ricevi", "lui/lei": "riceve", "noi": "riceviamo", "voi": "ricevete", "loro": "ricevono"},
         "passato_prossimo": {"io": "ho ricevuto", "tu": "hai ricevuto", "lui/lei": "ha ricevuto", "noi": "abbiamo ricevuto", "voi": "avete ricevuto", "loro": "hanno ricevuto"},
@@ -432,7 +432,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "vendere“, conjugation: ”2“, meaning: ”卖",
+      infinitive: "vendere", conjugation: "2", meaning: "卖",
       tenses: {
         "presente": {"io": "vendo", "tu": "vendi", "lui/lei": "vende", "noi": "vendiamo", "voi": "vendete", "loro": "vendono"},
         "passato_prossimo": {"io": "ho venduto", "tu": "hai venduto", "lui/lei": "ha venduto", "noi": "abbiamo venduto", "voi": "avete venduto", "loro": "hanno venduto"},
@@ -444,7 +444,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "temere“, conjugation: ”2“, meaning: ”害怕",
+      infinitive: "temere", conjugation: "2", meaning: "害怕",
       tenses: {
         "presente": {"io": "temo", "tu": "temi", "lui/lei": "teme", "noi": "temiamo", "voi": "temete", "loro": "temono"},
         "passato_prossimo": {"io": "ho temuto", "tu": "hai temuto", "lui/lei": "ha temuto", "noi": "abbiamo temuto", "voi": "avete temuto", "loro": "hanno temuto"},
@@ -456,7 +456,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "cadere“, conjugation: ”irr.“, meaning: ”落下",
+      infinitive: "cadere", conjugation: "irr.", meaning: "落下",
       tenses: {
         "presente": {"io": "cado", "tu": "cadi", "lui/lei": "cade", "noi": "cadiamo", "voi": "cadete", "loro": "cadono"},
         "passato_prossimo": {"io": "sono caduto", "tu": "sei caduto", "lui/lei": "è caduto", "noi": "siamo caduti", "voi": "siete caduti", "loro": "sono caduti"},
@@ -470,7 +470,7 @@ window.ConjugationData = {
 
     // ===== 第三变位规则动词 (-ire) =====
     {
-      infinitive: "dormire“, conjugation: ”3“, meaning: ”睡觉",
+      infinitive: "dormire", conjugation: "3", meaning: "睡觉",
       tenses: {
         "presente": {"io": "dormo", "tu": "dormi", "lui/lei": "dorme", "noi": "dormiamo", "voi": "dormite", "loro": "dormono"},
         "passato_prossimo": {"io": "ho dormito", "tu": "hai dormito", "lui/lei": "ha dormito", "noi": "abbiamo dormito", "voi": "avete dormito", "loro": "hanno dormito"},
@@ -482,7 +482,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "sentire“, conjugation: ”3“, meaning: ”听见、感觉",
+      infinitive: "sentire", conjugation: "3", meaning: "听见、感觉",
       tenses: {
         "presente": {"io": "sento", "tu": "senti", "lui/lei": "sente", "noi": "sentiamo", "voi": "sentite", "loro": "sentono"},
         "passato_prossimo": {"io": "ho sentito", "tu": "hai sentito", "lui/lei": "ha sentito", "noi": "abbiamo sentito", "voi": "avete sentito", "loro": "hanno sentito"},
@@ -494,7 +494,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "partire“, conjugation: ”3“, meaning: ”出发",
+      infinitive: "partire", conjugation: "3", meaning: "出发",
       tenses: {
         "presente": {"io": "parto", "tu": "parti", "lui/lei": "parte", "noi": "partiamo", "voi": "partite", "loro": "partono"},
         "passato_prossimo": {"io": "sono partito", "tu": "sei partito", "lui/lei": "è partito", "noi": "siamo partiti", "voi": "siete partiti", "loro": "sono partiti"},
@@ -506,7 +506,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "aprire“, conjugation: ”irr.“, meaning: ”打开",
+      infinitive: "aprire", conjugation: "irr.", meaning: "打开",
       tenses: {
         "presente": {"io": "apro", "tu": "apri", "lui/lei": "apre", "noi": "apriamo", "voi": "aprite", "loro": "aprono"},
         "passato_prossimo": {"io": "ho aperto", "tu": "hai aperto", "lui/lei": "ha aperto", "noi": "abbiamo aperto", "voi": "avete aperto", "loro": "hanno aperto"},
@@ -518,7 +518,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "offrire“, conjugation: ”irr.“, meaning: ”提供、请客",
+      infinitive: "offrire", conjugation: "irr.", meaning: "提供、请客",
       tenses: {
         "presente": {"io": "offro", "tu": "offri", "lui/lei": "offre", "noi": "offriamo", "voi": "offrite", "loro": "offrono"},
         "passato_prossimo": {"io": "ho offerto", "tu": "hai offerto", "lui/lei": "ha offerto", "noi": "abbiamo offerto", "voi": "avete offerto", "loro": "hanno offerto"},
@@ -530,7 +530,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "capire“, conjugation: ”3“, meaning: ”理解",
+      infinitive: "capire", conjugation: "3", meaning: "理解",
       tenses: {
         "presente": {"io": "capisco", "tu": "capisci", "lui/lei": "capisce", "noi": "capiamo", "voi": "capite", "loro": "capiscono"},
         "passato_prossimo": {"io": "ho capito", "tu": "hai capito", "lui/lei": "ha capito", "noi": "abbiamo capito", "voi": "avete capito", "loro": "hanno capito"},
@@ -542,7 +542,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "finire“, conjugation: ”3“, meaning: ”结束",
+      infinitive: "finire", conjugation: "3", meaning: "结束",
       tenses: {
         "presente": {"io": "finisco", "tu": "finisci", "lui/lei": "finisce", "noi": "finiamo", "voi": "finite", "loro": "finiscono"},
         "passato_prossimo": {"io": "ho finito", "tu": "hai finito", "lui/lei": "ha finito", "noi": "abbiamo finito", "voi": "avete finito", "loro": "hanno finito"},
@@ -554,7 +554,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "preferire“, conjugation: ”3“, meaning: ”更喜欢",
+      infinitive: "preferire", conjugation: "3", meaning: "更喜欢",
       tenses: {
         "presente": {"io": "preferisco", "tu": "preferisci", "lui/lei": "preferisce", "noi": "preferiamo", "voi": "preferite", "loro": "preferiscono"},
         "passato_prossimo": {"io": "ho preferito", "tu": "hai preferito", "lui/lei": "ha preferito", "noi": "abbiamo preferito", "voi": "avete preferito", "loro": "hanno preferito"},
@@ -566,7 +566,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "morire“, conjugation: ”irr.“, meaning: ”死去",
+      infinitive: "morire", conjugation: "irr.", meaning: "死去",
       tenses: {
         "presente": {"io": "muoio", "tu": "muori", "lui/lei": "muore", "noi": "moriamo", "voi": "morite", "loro": "muoiono"},
         "passato_prossimo": {"io": "sono morto", "tu": "sei morto", "lui/lei": "è morto", "noi": "siamo morti", "voi": "siete morti", "loro": "sono morti"},
@@ -578,7 +578,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "venire“, conjugation: ”irr.“, meaning: ”来",
+      infinitive: "venire", conjugation: "irr.", meaning: "来",
       tenses: {
         "presente": {"io": "vengo", "tu": "vieni", "lui/lei": "viene", "noi": "veniamo", "voi": "venite", "loro": "vengono"},
         "passato_prossimo": {"io": "sono venuto", "tu": "sei venuto", "lui/lei": "è venuto", "noi": "siamo venuti", "voi": "siete venuti", "loro": "sono venuti"},
@@ -591,7 +591,7 @@ window.ConjugationData = {
     },
     // ===== 更多不规则动词 =====
     {
-      infinitive: "leggere“, conjugation: ”irr.“, meaning: ”读",
+      infinitive: "leggere", conjugation: "irr.", meaning: "读",
       tenses: {
         "presente": {"io": "leggo", "tu": "leggi", "lui/lei": "legge", "noi": "leggiamo", "voi": "leggete", "loro": "leggono"},
         "passato_prossimo": {"io": "ho letto", "tu": "hai letto", "lui/lei": "ha letto", "noi": "abbiamo letto", "voi": "avete letto", "loro": "hanno letto"},
@@ -603,7 +603,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "scrivere“, conjugation: ”irr.“, meaning: ”写",
+      infinitive: "scrivere", conjugation: "irr.", meaning: "写",
       tenses: {
         "presente": {"io": "scrivo", "tu": "scrivi", "lui/lei": "scrive", "noi": "scriviamo", "voi": "scrivete", "loro": "scrivono"},
         "passato_prossimo": {"io": "ho scritto", "tu": "hai scritto", "lui/lei": "ha scritto", "noi": "abbiamo scritto", "voi": "avete scritto", "loro": "hanno scritto"},
@@ -615,7 +615,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "perdere“, conjugation: ”irr.“, meaning: ”失去",
+      infinitive: "perdere", conjugation: "irr.", meaning: "失去",
       tenses: {
         "presente": {"io": "perdo", "tu": "perdi", "lui/lei": "perde", "noi": "perdiamo", "voi": "perdeti", "loro": "perdono"},
         "passato_prossimo": {"io": "ho perso", "tu": "hai perso", "lui/lei": "ha perso", "noi": "abbiamo perso", "voi": "avete perso", "loro": "hanno perso"},
@@ -627,7 +627,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "decidere“, conjugation: ”irr.“, meaning: ”决定",
+      infinitive: "decidere", conjugation: "irr.", meaning: "决定",
       tenses: {
         "presente": {"io": "decido", "tu": "decidi", "lui/lei": "decide", "noi": "decidiamo", "voi": "decidete", "loro": "decidono"},
         "passato_prossimo": {"io": "ho deciso", "tu": "hai deciso", "lui/lei": "ha deciso", "noi": "abbiamo deciso", "voi": "avete deciso", "loro": "hanno deciso"},
@@ -639,7 +639,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "muovere“, conjugation: ”irr.“, meaning: ”移动",
+      infinitive: "muovere", conjugation: "irr.", meaning: "移动",
       tenses: {
         "presente": {"io": "muovo", "tu": "muovi", "lui/lei": "muove", "noi": "muoviamo", "voi": "muovete", "loro": "muovono"},
         "passato_prossimo": {"io": "ho mosso", "tu": "hai mosso", "lui/lei": "ha mosso", "noi": "abbiamo mosso", "voi": "avete mosso", "loro": "hanno mosso"},
@@ -651,7 +651,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "sorgere“, conjugation: ”irr.“, meaning: ”升起、出现",
+      infinitive: "sorgere", conjugation: "irr.", meaning: "升起、出现",
       tenses: {
         "presente": {"io": "sorgetto", "tu": "sorgi", "lui/lei": "sorge", "noi": "sorgiamo", "voi": "sorgete", "loro": "sorgono"},
         "passato_prossimo": {"io": "sono sorto", "tu": "sei sorto", "lui/lei": "è sorto", "noi": "siamo sorti", "voi": "siete sorti", "loro": "sono sorti"},
@@ -663,7 +663,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "porgere“, conjugation: ”irr.“, meaning: ”递、给予",
+      infinitive: "porgere", conjugation: "irr.", meaning: "递、给予",
       tenses: {
         "presente": {"io": "porgo", "tu": "porgi", "lui/lei": "porge", "noi": "porgiamo", "voi": "porgete", "loro": "porgono"},
         "passato_prossimo": {"io": "ho porto", "tu": "hai porto", "lui/lei": "ha porto", "noi": "abbiamo porto", "voi": "avete porto", "loro": "hanno porto"},
@@ -675,7 +675,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "stringere“, conjugation: ”irr.“, meaning: ”握紧、挤压",
+      infinitive: "stringere", conjugation: "irr.", meaning: "握紧、挤压",
       tenses: {
         "presente": {"io": "stringo", "tu": "stringi", "lui/lei": "stringe", "noi": "stringiamo", "voi": "stringete", "loro": "stringono"},
         "passato_prossimo": {"io": "ho stretto", "tu": "hai stretto", "lui/lei": "ha stretto", "noi": "abbiamo stretto", "voi": "avete stretto", "loro": "hanno stretto"},
@@ -687,7 +687,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "flettere“, conjugation: ”irr.“, meaning: ”弯曲、变位",
+      infinitive: "flettere", conjugation: "irr.", meaning: "弯曲、变位",
       tenses: {
         "presente": {"io": "fletto", "tu": "fleti", "lui/lei": "flette", "noi": "flettiamo", "voi": "flettete", "loro": "flettono"},
         "passato_prossimo": {"io": "ho flesso", "tu": "hai flesso", "lui/lei": "ha flesso", "noi": "abbiamo flesso", "voi": "avete flesso", "loro": "hanno flesso"},
@@ -699,7 +699,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "parere“, conjugation: ”irr.“, meaning: ”似乎、显得",
+      infinitive: "parere", conjugation: "irr.", meaning: "似乎、显得",
       tenses: {
         "presente": {"io": "paio", "tu": "pari", "lui/lei": "pare", "noi": "pariamo", "voi": "parete", "loro": "paiono"},
         "passato_prossimo": {"io": "sono parso", "tu": "sei parso", "lui/lei": "è parso", "noi": "siamo parsi", "voi": "siete parsi", "loro": "sono parsi"},
@@ -711,7 +711,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "sedere“, conjugation: ”irr.“, meaning: ”坐",
+      infinitive: "sedere", conjugation: "irr.", meaning: "坐",
       tenses: {
         "presente": {"io": "siedo", "tu": "siedi", "lui/lei": "siede", "noi": "sediamo", "voi": "sedete", "loro": "siedono"},
         "passato_prossimo": {"io": "mi sono seduto", "tu": "ti sei seduto", "lui/lei": "si è seduto", "noi": "ci siamo seduti", "voi": "vi siete seduti", "loro": "si sono seduti"},
@@ -723,7 +723,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "prendere“, conjugation: ”irr.“, meaning: ”拿、取",
+      infinitive: "prendere", conjugation: "irr.", meaning: "拿、取",
       tenses: {
         "presente": {"io": "prendo", "tu": "prendi", "lui/lei": "prende", "noi": "prendiamo", "voi": "prendete", "loro": "prendono"},
         "passato_prossimo": {"io": "ho preso", "tu": "hai preso", "lui/lei": "ha preso", "noi": "abbiamo preso", "voi": "avete preso", "loro": "hanno preso"},
@@ -735,7 +735,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "mettere“, conjugation: ”irr.“, meaning: ”放、穿戴",
+      infinitive: "mettere", conjugation: "irr.", meaning: "放、穿戴",
       tenses: {
         "presente": {"io": "metto", "tu": "metti", "lui/lei": "mette", "noi": "mettiamo", "voi": "mettete", "loro": "mettono"},
         "passato_prossimo": {"io": "ho messo", "tu": "hai messo", "lui/lei": "ha messo", "noi": "abbiamo messo", "voi": "avete messo", "loro": "hanno messo"},
@@ -747,7 +747,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "rispondere“, conjugation: ”irr.“, meaning: ”回答",
+      infinitive: "rispondere", conjugation: "irr.", meaning: "回答",
       tenses: {
         "presente": {"io": "rispondo", "tu": "rispondi", "lui/lei": "risponde", "noi": "rispondiamo", "voi": "rispondete", "loro": "rispondono"},
         "passato_prossimo": {"io": "ho risposto", "tu": "hai risposto", "lui/lei": "ha risposto", "noi": "abbiamo risposto", "voi": "avete risposto", "loro": "hanno risposto"},
@@ -759,7 +759,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "chiedere“, conjugation: ”irr.“, meaning: ”问、请求",
+      infinitive: "chiedere", conjugation: "irr.", meaning: "问、请求",
       tenses: {
         "presente": {"io": "chiedo", "tu": "chiedi", "lui/lei": "chiede", "noi": "chiediamo", "voi": "chiedete", "loro": "chiedono"},
         "passato_prossimo": {"io": "ho chiesto", "tu": "hai chiesto", "lui/lei": "ha chiesto", "noi": "abbiamo chiesto", "voi": "avete chiesto", "loro": "hanno chiesto"},
@@ -771,7 +771,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "conoscere“, conjugation: ”irr.“, meaning: ”认识、了解",
+      infinitive: "conoscere", conjugation: "irr.", meaning: "认识、了解",
       tenses: {
         "presente": {"io": "conosco", "tu": "conosci", "lui/lei": "conosce", "noi": "conosciamo", "voi": "conoscete", "loro": "conoscono"},
         "passato_prossimo": {"io": "ho conosciuto", "tu": "hai conosciuto", "lui/lei": "ha conosciuto", "noi": "abbiamo conosciuto", "voi": "avete conosciuto", "loro": "hanno conosciuto"},
@@ -783,7 +783,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "comprendere“, conjugation: ”irr.“, meaning: ”理解、包含",
+      infinitive: "comprendere", conjugation: "irr.", meaning: "理解、包含",
       tenses: {
         "presente": {"io": "comprendo", "tu": "comprendi", "lui/lei": "comprende", "noi": "comprendiamo", "voi": "comprendete", "loro": "comprendono"},
         "passato_prossimo": {"io": "ho compreso", "tu": "hai compreso", "lui/lei": "ha compreso", "noi": "abbiamo compreso", "voi": "avete compreso", "loro": "hanno compreso"},
@@ -795,7 +795,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "pensare“, conjugation: ”1“, meaning: ”想、认为",
+      infinitive: "pensare", conjugation: "1", meaning: "想、认为",
       tenses: {
         "presente": {"io": "penso", "tu": "pensi", "lui/lei": "pensa", "noi": "pensiamo", "voi": "pensate", "loro": "pensano"},
         "passato_prossimo": {"io": "ho pensato", "tu": "hai pensato", "lui/lei": "ha pensato", "noi": "abbiamo pensato", "voi": "avete pensato", "loro": "hanno pensato"},
@@ -807,7 +807,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "guardare“, conjugation: ”1“, meaning: ”看、注视",
+      infinitive: "guardare", conjugation: "1", meaning: "看、注视",
       tenses: {
         "presente": {"io": "guardo", "tu": "guardi", "lui/lei": "guarda", "noi": "guardiamo", "voi": "guardate", "loro": "guardano"},
         "passato_prossimo": {"io": "ho guardato", "tu": "hai guardato", "lui/lei": "ha guardato", "noi": "abbiamo guardato", "voi": "avete guardato", "loro": "hanno guardato"},
@@ -819,7 +819,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "ascoltare“, conjugation: ”1“, meaning: ”听",
+      infinitive: "ascoltare", conjugation: "1", meaning: "听",
       tenses: {
         "presente": {"io": "ascolto", "tu": "ascolti", "lui/lei": "ascolta", "noi": "ascoltiamo", "voi": "ascoltate", "loro": "ascoltano"},
         "passato_prossimo": {"io": "ho ascoltato", "tu": "hai ascoltato", "lui/lei": "ha ascoltato", "noi": "abbiamo ascoltato", "voi": "avete ascoltato", "loro": "hanno ascoltato"},
@@ -831,7 +831,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "aspettare“, conjugation: ”1“, meaning: ”等待",
+      infinitive: "aspettare", conjugation: "1", meaning: "等待",
       tenses: {
         "presente": {"io": "aspetto", "tu": "aspetti", "lui/lei": "aspetta", "noi": "aspettiamo", "voi": "aspettate", "loro": "aspettano"},
         "passato_prossimo": {"io": "ho aspettato", "tu": "hai aspettato", "lui/lei": "ha aspettato", "noi": "abbiamo aspettato", "voi": "avete aspettato", "loro": "hanno aspettato"},
@@ -843,7 +843,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "cercare“, conjugation: ”1“, meaning: ”寻找",
+      infinitive: "cercare", conjugation: "1", meaning: "寻找",
       tenses: {
         "presente": {"io": "cerco", "tu": "cerchi", "lui/lei": "cerca", "noi": "cerchiamo", "voi": "cercate", "loro": "cercano"},
         "passato_prossimo": {"io": "ho cercato", "tu": "hai cercato", "lui/lei": "ha cercato", "noi": "abbiamo cercato", "voi": "avete cercato", "loro": "hanno cercato"},
@@ -855,7 +855,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "trovare“, conjugation: ”1“, meaning: ”找到",
+      infinitive: "trovare", conjugation: "1", meaning: "找到",
       tenses: {
         "presente": {"io": "trovo", "tu": "trovi", "lui/lei": "trova", "noi": "troviamo", "voi": "trovate", "loro": "trovano"},
         "passato_prossimo": {"io": "ho trovato", "tu": "hai trovato", "lui/lei": "ha trovato", "noi": "abbiamo trovato", "voi": "avete trovato", "loro": "hanno trovato"},
@@ -867,7 +867,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "incontrare“, conjugation: ”1“, meaning: ”遇见",
+      infinitive: "incontrare", conjugation: "1", meaning: "遇见",
       tenses: {
         "presente": {"io": "incontro", "tu": "incontri", "lui/lei": "incontra", "noi": "incontriamo", "voi": "incontrate", "loro": "incontrano"},
         "passato_prossimo": {"io": "ho incontrato", "tu": "hai incontrato", "lui/lei": "ha incontrato", "noi": "abbiamo incontrato", "voi": "avete incontrato", "loro": "hanno incontrato"},
@@ -879,7 +879,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "entrare“, conjugation: ”1“, meaning: ”进入",
+      infinitive: "entrare", conjugation: "1", meaning: "进入",
       tenses: {
         "presente": {"io": "entro", "tu": "entri", "lui/lei": "entra", "noi": "entriamo", "voi": "entrate", "loro": "entrano"},
         "passato_prossimo": {"io": "sono entrato", "tu": "sei entrato", "lui/lei": "è entrato", "noi": "siamo entrati", "voi": "siete entrati", "loro": "sono entrati"},
@@ -891,7 +891,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "uscire“, conjugation: ”irr.“, meaning: ”出去",
+      infinitive: "uscire", conjugation: "irr.", meaning: "出去",
       tenses: {
         "presente": {"io": "esco", "tu": "esci", "lui/lei": "esce", "noi": "usciamo", "voi": "uscite", "loro": "escono"},
         "passato_prossimo": {"io": "sono uscito", "tu": "sei uscito", "lui/lei": "è uscito", "noi": "siamo usciti", "voi": "siete usciti", "loro": "sono usciti"},
@@ -903,7 +903,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "arrivare“, conjugation: ”1“, meaning: ”到达",
+      infinitive: "arrivare", conjugation: "1", meaning: "到达",
       tenses: {
         "presente": {"io": "arrivo", "tu": "arrivi", "lui/lei": "arriva", "noi": "arriviamo", "voi": "arrivate", "loro": "arrivano"},
         "passato_prossimo": {"io": "sono arrivato", "tu": "sei arrivato", "lui/lei": "è arrivato", "noi": "siamo arrivati", "voi": "siete arrivati", "loro": "sono arrivati"},
@@ -915,7 +915,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "tornare“, conjugation: ”1“, meaning: ”返回",
+      infinitive: "tornare", conjugation: "1", meaning: "返回",
       tenses: {
         "presente": {"io": "torno", "tu": "torni", "lui/lei": "torna", "noi": "torniamo", "voi": "tornate", "loro": "tornano"},
         "passato_prossimo": {"io": "sono tornato", "tu": "sei tornato", "lui/lei": "è tornato", "noi": "siamo tornati", "voi": "siete tornati", "loro": "sono tornati"},
@@ -927,7 +927,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "vivere“, conjugation: ”irr.“, meaning: ”生活、居住",
+      infinitive: "vivere", conjugation: "irr.", meaning: "生活、居住",
       tenses: {
         "presente": {"io": "vivo", "tu": "vivi", "lui/lei": "vive", "noi": "viviamo", "voi": "vivete", "loro": "vivono"},
         "passato_prossimo": {"io": "ho vissuto", "tu": "hai vissuto", "lui/lei": "ha vissuto", "noi": "abbiamo vissuto", "voi": "avete vissuto", "loro": "hanno vissuto"},
@@ -939,7 +939,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "morire“, conjugation: ”irr.“, meaning: ”死",
+      infinitive: "morire", conjugation: "irr.", meaning: "死",
       tenses: {
         "presente": {"io": "muoio", "tu": "muori", "lui/lei": "muore", "noi": "moriamo", "voi": "morite", "loro": "muoiono"},
         "passato_prossimo": {"io": "sono morto", "tu": "sei morto", "lui/lei": "è morto", "noi": "siamo morti", "voi": "siete morti", "loro": "sono morti"},
@@ -951,7 +951,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "nascere“, conjugation: ”irr.“, meaning: ”出生",
+      infinitive: "nascere", conjugation: "irr.", meaning: "出生",
       tenses: {
         "presente": {"io": "nasco", "tu": "nasci", "lui/lei": "nasce", "noi": "nasciamo", "voi": "nascete", "loro": "nascono"},
         "passato_prossimo": {"io": "sono nato", "tu": "sei nato", "lui/lei": "è nato", "noi": "siamo nati", "voi": "siete nati", "loro": "sono nati"},
@@ -963,7 +963,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "capire“, conjugation: ”3“, meaning: ”理解",
+      infinitive: "capire", conjugation: "3", meaning: "理解",
       tenses: {
         "presente": {"io": "capisco", "tu": "capisci", "lui/lei": "capisce", "noi": "capiamo", "voi": "capite", "loro": "capiscono"},
         "passato_prossimo": {"io": "ho capito", "tu": "hai capito", "lui/lei": "ha capito", "noi": "abbiamo capito", "voi": "avete capito", "loro": "hanno capito"},
@@ -975,7 +975,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "preferire“, conjugation: ”3“, meaning: ”更喜欢",
+      infinitive: "preferire", conjugation: "3", meaning: "更喜欢",
       tenses: {
         "presente": {"io": "preferisco", "tu": "preferisci", "lui/lei": "preferisce", "noi": "preferiamo", "voi": "preferite", "loro": "preferiscono"},
         "passato_prossimo": {"io": "ho preferito", "tu": "hai preferito", "lui/lei": "ha preferito", "noi": "abbiamo preferito", "voi": "avete preferito", "loro": "hanno preferito"},
@@ -987,7 +987,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "seguire“, conjugation: ”3“, meaning: ”跟随",
+      infinitive: "seguire", conjugation: "3", meaning: "跟随",
       tenses: {
         "presente": {"io": "seguo", "tu": "segui", "lui/lei": "segue", "noi": "seguiamo", "voi": "seguite", "loro": "seguono"},
         "passato_prossimo": {"io": "ho seguito", "tu": "hai seguito", "lui/lei": "ha seguito", "noi": "abbiamo seguito", "voi": "avete seguito", "loro": "hanno seguito"},
@@ -999,7 +999,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "soffrire“, conjugation: ”irr.“, meaning: ”遭受、忍受",
+      infinitive: "soffrire", conjugation: "irr.", meaning: "遭受、忍受",
       tenses: {
         "presente": {"io": "soffro", "tu": "soffri", "lui/lei": "soffre", "noi": "soffriamo", "voi": "soffrite", "loro": "soffrono"},
         "passato_prossimo": {"io": "ho sofferto", "tu": "hai sofferto", "lui/lei": "ha sofferto", "noi": "abbiamo sofferto", "voi": "avete sofferto", "loro": "hanno sofferto"},
@@ -1011,7 +1011,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "apparire“, conjugation: ”irr.“, meaning: ”出现、显现",
+      infinitive: "apparire", conjugation: "irr.", meaning: "出现、显现",
       tenses: {
         "presente": {"io": "appaio", "tu": "appari", "lui/lei": "appare", "noi": "appariamo", "voi": "apparite", "loro": "appaiono"},
         "passato_prossimo": {"io": "sono apparso", "tu": "sei apparso", "lui/lei": "è apparso", "noi": "siamo apparsi", "voi": "siete apparsi", "loro": "sono apparsi"},
@@ -1023,7 +1023,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "scomparire“, conjugation: ”irr.“, meaning: ”消失",
+      infinitive: "scomparire", conjugation: "irr.", meaning: "消失",
       tenses: {
         "presente": {"io": "scompajo", "tu": "scompari", "lui/lei": "scompare", "noi": "scompariamo", "voi": "scomparite", "loro": "scompajono"},
         "passato_prossimo": {"io": "sono scomparso", "tu": "sei scomparso", "lui/lei": "è scomparso", "noi": "siamo scomparsi", "voi": "siete scomparsi", "loro": "sono scomparsi"},
@@ -1035,7 +1035,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "svegliarsi“, conjugation: ”irr.“, meaning: ”醒来",
+      infinitive: "svegliarsi", conjugation: "irr.", meaning: "醒来",
       tenses: {
         "presente": {"io": "mi sveglio", "tu": "ti svegli", "lui/lei": "si sveglia", "noi": "ci svegliamo", "voi": "vi svegliate", "loro": "si svegliano"},
         "passato_prossimo": {"io": "mi sono svegliato", "tu": "ti sei svegliato", "lui/lei": "si è svegliato", "noi": "ci siamo svegliati", "voi": "vi siete svegliati", "loro": "si sono svegliati"},
@@ -1047,7 +1047,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "diventare“, conjugation: ”1“, meaning: ”变成、成为",
+      infinitive: "diventare", conjugation: "1", meaning: "变成、成为",
       tenses: {
         "presente": {"io": "divento", "tu": "diventi", "lui/lei": "diventa", "noi": "diventiamo", "voi": "diventate", "loro": "diventano"},
         "passato_prossimo": {"io": "sono diventato", "tu": "sei diventato", "lui/lei": "è diventato", "noi": "siamo diventati", "voi": "siete diventati", "loro": "sono diventati"},
@@ -1059,7 +1059,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "rimanere“, conjugation: ”irr.“, meaning: ”留下、保持",
+      infinitive: "rimanere", conjugation: "irr.", meaning: "留下、保持",
       tenses: {
         "presente": {"io": "rimango", "tu": "rimani", "lui/lei": "rimane", "noi": "rimaniamo", "voi": "rimanete", "loro": "rimangono"},
         "passato_prossimo": {"io": "sono rimasto", "tu": "sei rimasto", "lui/lei": "è rimasto", "noi": "siamo rimasti", "voi": "siete rimasti", "loro": "sono rimasti"},
@@ -1071,7 +1071,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "sperare“, conjugation: ”1“, meaning: ”希望",
+      infinitive: "sperare", conjugation: "1", meaning: "希望",
       tenses: {
         "presente": {"io": "spero", "tu": "speri", "lui/lei": "spera", "noi": "speriamo", "voi": "sperate", "loro": "sperano"},
         "passato_prossimo": {"io": "ho sperato", "tu": "hai sperato", "lui/lei": "ha sperato", "noi": "abbiamo sperato", "voi": "avete sperato", "loro": "hanno sperato"},
@@ -1083,7 +1083,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "credere“, conjugation: ”2“, meaning: ”相信",
+      infinitive: "credere", conjugation: "2", meaning: "相信",
       tenses: {
         "presente": {"io": "credo", "tu": "credi", "lui/lei": "crede", "noi": "crediamo", "voi": "credete", "loro": "credono"},
         "passato_prossimo": {"io": "ho creduto", "tu": "hai creduto", "lui/lei": "ha creduto", "noi": "abbiamo creduto", "voi": "avete creduto", "loro": "hanno creduto"},
@@ -1095,7 +1095,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "sognare“, conjugation: ”1“, meaning: ”做梦、梦想",
+      infinitive: "sognare", conjugation: "1", meaning: "做梦、梦想",
       tenses: {
         "presente": {"io": "sogno", "tu": "sogni", "lui/lei": "sogna", "noi": "sogniamo", "voi": "sognate", "loro": "sognano"},
         "passato_prossimo": {"io": "ho sognato", "tu": "hai sognato", "lui/lei": "ha sognato", "noi": "abbiamo sognato", "voi": "avete sognato", "loro": "hanno sognato"},
@@ -1107,7 +1107,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "aiutare“, conjugation: ”1“, meaning: ”帮助",
+      infinitive: "aiutare", conjugation: "1", meaning: "帮助",
       tenses: {
         "presente": {"io": "aiuto", "tu": "aiuti", "lui/lei": "aiuta", "noi": "aiutiamo", "voi": "aiutate", "loro": "aiutano"},
         "passato_prossimo": {"io": "ho aiutato", "tu": "hai aiutato", "lui/lei": "ha aiutato", "noi": "abbiamo aiutato", "voi": "avete aiutato", "loro": "hanno aiutato"},
@@ -1119,7 +1119,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "cercare“, conjugation: ”1“, meaning: ”寻找",
+      infinitive: "cercare", conjugation: "1", meaning: "寻找",
       tenses: {
         "presente": {"io": "cerco", "tu": "cerchi", "lui/lei": "cerca", "noi": "cerchiamo", "voi": "cercate", "loro": "cercano"},
         "passato_prossimo": {"io": "ho cercato", "tu": "hai cercato", "lui/lei": "ha cercato", "noi": "abbiamo cercato", "voi": "avete cercato", "loro": "hanno cercato"},
@@ -1131,7 +1131,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "pagare“, conjugation: ”1“, meaning: ”支付",
+      infinitive: "pagare", conjugation: "1", meaning: "支付",
       tenses: {
         "presente": {"io": "pago", "tu": "paghi", "lui/lei": "paga", "noi": "paghiamo", "voi": "pagate", "loro": "pagano"},
         "passato_prossimo": {"io": "ho pagato", "tu": "hai pagato", "lui/lei": "ha pagato", "noi": "abbiamo pagato", "voi": "avete pagato", "loro": "hanno pagato"},
@@ -1143,7 +1143,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "imparare“, conjugation: ”1“, meaning: ”学习",
+      infinitive: "imparare", conjugation: "1", meaning: "学习",
       tenses: {
         "presente": {"io": "imparo", "tu": "imperi", "lui/lei": "impara", "noi": "impariamo", "voi": "imparate", "loro": "imparano"},
         "passato_prossimo": {"io": "ho imparato", "tu": "hai imparato", "lui/lei": "ha imparato", "noi": "abbiamo imparato", "voi": "avete imparato", "loro": "hanno imparato"},
@@ -1155,7 +1155,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "insegnare“, conjugation: ”1“, meaning: ”教",
+      infinitive: "insegnare", conjugation: "1", meaning: "教",
       tenses: {
         "presente": {"io": "insegno", "tu": "insegni", "lui/lei": "insegna", "noi": "insegniamo", "voi": "insegnate", "loro": "insegnano"},
         "passato_prossimo": {"io": "ho insegnato", "tu": "hai insegnato", "lui/lei": "ha insegnato", "noi": "abbiamo insegnato", "voi": "avete insegnato", "loro": "hanno insegnato"},
@@ -1167,7 +1167,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "dimenticare“, conjugation: ”1“, meaning: ”忘记",
+      infinitive: "dimenticare", conjugation: "1", meaning: "忘记",
       tenses: {
         "presente": {"io": "dimentico", "tu": "dimentichi", "lui/lei": "dimentica", "noi": "dimentichiamo", "voi": "dimenticate", "loro": "dimenticano"},
         "passato_prossimo": {"io": "ho dimenticato", "tu": "hai dimenticato", "lui/lei": "ha dimenticato", "noi": "abbiamo dimenticato", "voi": "avete dimenticato", "loro": "hanno dimenticato"},
@@ -1179,7 +1179,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "chiudere“, conjugation: ”irr.“, meaning: ”关闭",
+      infinitive: "chiudere", conjugation: "irr.", meaning: "关闭",
       tenses: {
         "presente": {"io": "chiudo", "tu": "chiudi", "lui/lei": "chiude", "noi": "chiudiamo", "voi": "chiudete", "loro": "chiudono"},
         "passato_prossimo": {"io": "ho chiuso", "tu": "hai chiuso", "lui/lei": "ha chiuso", "noi": "abbiamo chiuso", "voi": "avete chiuso", "loro": "hanno chiuso"},
@@ -1191,7 +1191,7 @@ window.ConjugationData = {
       }
     },
     {
-      infinitive: "aprire“, conjugation: ”irr.“, meaning: ”打开",
+      infinitive: "aprire", conjugation: "irr.", meaning: "打开",
       tenses: {
         "presente": {"io": "apro", "tu": "apri", "lui/lei": "apre", "noi": "apriamo", "voi": "aprite", "loro": "aprono"},
         "passato_prossimo": {"io": "ho aperto", "tu": "hai aperto", "lui/lei": "ha aperto", "noi": "abbiamo aperto", "voi": "avete aperto", "loro": "hanno aperto"},

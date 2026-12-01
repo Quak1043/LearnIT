@@ -262,7 +262,7 @@ const DictationModule = {
     if ("speechSynthesis" in window) {
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = "it-IT";
-      utterance.rate = 0.8;
+      utterance.rate = Number(Utils.setting("ttsSpeed", 0.8)) || 0.8;
       speechSynthesis.speak(utterance);
     } else {
       alert("您的浏览器不支持语音合成功能");
@@ -312,24 +312,16 @@ const DictationModule = {
   },
 
   compareAnswers(user, correct) {
-    const userWords = user.toLowerCase().replace(/[.,!?]/g, "").split(/\s+/);
-    const correctWords = correct.toLowerCase().replace(/[.,!?]/g, "").split(/\s+/);
-    
-    let errors = 0;
-    const maxLen = Math.max(userWords.length, correctWords.length);
-    
-    for (let i = 0; i < maxLen; i++) {
-      if (userWords[i] !== correctWords[i]) {
-        errors++;
-      }
-    }
-
-    const score = Math.max(0, 100 - Math.round((errors / maxLen) * 100));
-    return {score, errors};
+    // 复用 Utils.compareTexts（LCS 对齐）：原来这里自己写了一份逐位置比较，
+    // 少打一个词就整句全错，和 helpers 里的那份口径还不一致
+    const strip = t => String(t || "").replace(/[.,!?;:]/g, "");
+    const r = Utils.compareTexts(strip(correct), strip(user));
+    const errors = r.total - r.correctCount;
+    return { score: r.score, errors };
   },
 
   saveResult(userAnswer, correctAnswer, score) {
-    const today = new Date().toISOString().split("T")[0];
+    const today = Utils.dateKey();
     const results = window.Utils.lsGet("dictation_results") || [];
     
     results.push({

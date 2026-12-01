@@ -32,16 +32,32 @@ const HomeModule = {
       </div>
     `;
 
+    // 卡片角标直接从题库数据算，避免写死数字随着题库增长变成假话
+    const G = window.GrammarData, R = window.ReadingData, L = window.ListeningData, V = window.VocabularyData;
+    const countQs = (d) => (d && Array.isArray(d.passages)
+      ? d.passages.reduce((n, p) => n + ((p.questions && p.questions.length) || 0), 0)
+      : 0);
+    const countGrammar = (g) => (g && g.questions
+      ? Object.keys(g.questions).reduce((n, k) => n + (Array.isArray(g.questions[k]) ? g.questions[k].length : 0), 0)
+      : 0);
+    const countWords = (v) => (v && v.words
+      ? Object.keys(v.words).reduce((n, k) => n + (Array.isArray(v.words[k]) ? v.words[k].length : 0), 0)
+      : 0);
+    const grammarMeta = G ? `${G.categories.length} 个分类 · ${countGrammar(G)} 题` : "语法练习";
+    const readingMeta = R ? `${R.passages.length} 篇 · ${countQs(R)} 题` : "阅读训练";
+    const listeningMeta = L ? `${L.passages.length} 段 · ${countQs(L)} 题` : "听力训练";
+    const vocabMeta = V ? `${V.topics.length} 主题 · ${countWords(V)} 词` : "词汇闪卡";
+
     // 渲染 B2 模块卡片（交错动画）
     const cards = [
-      { icon: "📖", title: "语法练习", desc: "虚拟式、远过去时、条件句等 B2 核心语法", route: "grammar", meta: "8 个分类 · 64 题" },
-      { icon: "📰", title: "阅读理解", desc: "社科、文化、新闻等多主题阅读训练", route: "reading", meta: "6 篇文章" },
-      { icon: "🎧", title: "听力理解", desc: "TTS 生成的高质量意大利语听力练习", route: "listening", meta: "6 套听力" },
+      { icon: "📖", title: "语法练习", desc: "虚拟式、远过去时、条件句等 B2 核心语法", route: "grammar", meta: grammarMeta },
+      { icon: "📰", title: "阅读理解", desc: "社科、文化、新闻等多主题阅读训练", route: "reading", meta: readingMeta },
+      { icon: "🎧", title: "听力理解", desc: "TTS 生成的高质量意大利语听力练习", route: "listening", meta: listeningMeta },
       { icon: "✍️", title: "写作练习", desc: "AI 逐句批改，书信/议论文/图表描述", route: "writing", meta: "AI 批改" },
       { icon: "🗣️", title: "口语模拟", desc: "AI 考官对话，实时评估流利度与准确性", route: "speaking", meta: "AI 对话" },
-      { icon: "🃏", title: "词汇闪卡", desc: "艾宾浩斯遗忘曲线间隔重复，500+ 词库", route: "flashcards", meta: "SM2 算法" },
+      { icon: "🃏", title: "词汇闪卡", desc: "艾宾浩斯遗忘曲线间隔重复", route: "flashcards", meta: vocabMeta },
       { icon: "📝", title: "听写练习", desc: "逐词对比，高亮错误和遗漏", route: "dictation", meta: "即时评分" },
-      { icon: "🔄", title: "动词变位", desc: "随机抽取动词，限时变位练习", route: "conjugation", meta: "变位表格" },
+      { icon: "🔄", title: "动词变位", desc: "随机抽取动词，填写各时态变位", route: "conjugation", meta: "变位表格" },
       { icon: "🔗", title: "介词搭配", desc: "介词和固定搭配专项填空练习", route: "prepositions", meta: "搭配规则" },
       { icon: "🏛️", title: "文化阅读", desc: "意大利历史、艺术、社会与习俗", route: "culture", meta: "附阅读理解题" },
       { icon: "💡", title: "考试攻略", desc: "CILS · CELI · PLIDA 题型与技巧", route: "examtips", meta: "三套考试" },
@@ -90,7 +106,7 @@ const HomeModule = {
       { icon: "🗣️", title: "口语模拟", desc: "AI 对话", route: "speaking" },
       { icon: "🃏", title: "词汇闪卡", desc: "间隔重复", route: "flashcards" },
       { icon: "📝", title: "听写练习", desc: "逐词对比", route: "dictation" },
-      { icon: "🔄", title: "动词变位", desc: "限时变位", route: "conjugation" },
+      { icon: "🔄", title: "动词变位", desc: "各时态变位", route: "conjugation" },
       { icon: "🔗", title: "介词搭配", desc: "填空练习", route: "prepositions" },
     ];
 

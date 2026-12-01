@@ -201,20 +201,17 @@ const TolciVocabModule = {
     try {
       // 同步到 B2 闪卡系统
       const flashcardId = `tolci_fc_${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
+      // 字段名必须和 B2 闪卡模块一致（word / translation / dueDate），
+      // 否则写进去的卡在 flashcards.js 里显示为 undefined、也不会进复习队列
       const flashcard = {
         id: flashcardId,
-        front: vocab.word,
-        back: vocab.translation,
+        word: vocab.word,
+        translation: vocab.translation,
         context: vocab.context || "",
         subject: vocab.subject,
         source: "tolci",
         sourceId: vocab.id,
-        // SM2 算法相关字段
-        ease: 2.5,
-        interval: 0,
-        repetitions: 0,
-        nextReview: Date.now(),
-        lastReview: null,
+        ...window.SM2.createCard(),
         createdAt: Date.now()
       };
 

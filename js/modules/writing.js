@@ -17,6 +17,7 @@ const WritingModule = {
         <h2 class="anim-fade-in-up" style="margin-bottom:8px">写作练习</h2>
         <p class="text-muted anim-fade-in-up delay-1" style="margin-bottom:24px">AI 逐句批改，返回地道修改建议和整体评分</p>
         <div id="writingList"></div>
+        <div id="writingHistory"></div>
       </div>
     `;
 
@@ -41,9 +42,76 @@ const WritingModule = {
         el.classList.remove("anim-hidden");
       });
     });
+
+    this.renderHistory(container);
+  },
+
+  // 历史作文：交卷时写进 writings store，刷新/重进都还在
+  async renderHistory(container) {
+    const box = container.querySelector("#writingHistory");
+    if (!box) return;
+
+    let all = [];
+    try {
+      all = await window.IDB.getAll(window.IDB.STORES.writings);
+    } catch { return; }
+
+    const list = all
+      .filter(r => r && typeof r.text === "string")
+      .sort((a, b) => (b.date || 0) - (a.date || 0))
+      .slice(0, 10);
+
+    if (list.length === 0) return;
+    if (!box.isConnected) return;
+
+    box.innerHTML = `
+      <h3 style="margin:32px 0 16px" class="anim-fade-in-up">我的作文</h3>
+      ${list.map(r => `
+        <div class="card card-hover" style="margin-bottom:12px;cursor:pointer" data-writing-id="${Utils.escapeHtml(r.id || "")}">
+          <div class="card-body" style="padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <div style="min-width:0">
+              <div style="font-weight:600;margin-bottom:2px">${Utils.escapeHtml(r.title || "写作练习")}</div>
+              <div style="font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                ${r.date ? Utils.dateKey(new Date(r.date)) : ""} · ${r.text.trim().split(/\s+/).filter(Boolean).length} 词 · ${Utils.escapeHtml(r.text.trim().slice(0, 40))}...
+              </div>
+            </div>
+            <div style="font-size:22px;font-weight:700;font-family:var(--font-serif);color:${(r.totalScore || 0) >= 70 ? "var(--color-success)" : (r.totalScore || 0) >= 50 ? "var(--color-warning)" : "var(--color-error)"}">${r.totalScore || "—"}</div>
+          </div>
+        </div>
+      `).join("")}
+      <div id="savedWritingDetail"></div>
+    `;
+
+    box.querySelectorAll("[data-writing-id]").forEach(el => {
+      el.addEventListener("click", () => {
+        const rec = list.find(r => r.id === el.dataset.writingId);
+        if (rec) this.showSaved(container, rec);
+      });
+    });
+  },
+
+  // 打开一篇历史作文：原文 + 当时的批改结果
+  showSaved(container, rec) {
+    const area = container.querySelector("#savedWritingDetail");
+    if (!area) return;
+    document.getElementById("writingText")?.blur?.();
+    area.innerHTML = `
+      <div class="card" style="margin-top:8px;margin-bottom:16px">
+        <div class="card-body">
+          <h3 style="margin-bottom:12px">${Utils.escapeHtml(rec.title || "作文")}</h3>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">${rec.date ? Utils.dateKey(new Date(rec.date)) : ""}</p>
+          <p style="font-family:var(--font-serif);white-space:pre-wrap;line-height:1.8">${Utils.escapeHtml(rec.text)}</p>
+        </div>
+      </div>
+      ${this._correctionHtml(rec.result || {})}
+    `;
+    area.scrollIntoView({ behavior: "smooth" });
   },
 
   startWriting(prompt) {
+    // 记下当前题目：submitCorrection 里原来靠 document.querySelector("h2").textContent
+    // 反查，还不把题目发给 AI，等于让 AI 猜在改哪篇作文
+    this._currentPrompt = prompt;
     const main = document.getElementById("mainContent");
     main.innerHTML = `
       <div class="container-narrow">
@@ -95,8 +163,10 @@ const WritingModule = {
     btn.textContent = "AI 批改中...";
     document.getElementById("correctionResult").innerHTML = '<div class="loading-container"><div class="spinner"></div><p>AI 正在逐句批改...</p></div>';
 
-    const prompt = this._prompts.find(p => p.title === document.querySelector("h2").textContent);
-    const systemPrompt = `Sei un esaminatore di italiano B2 (livello CILS/CELI/PLIDA). Correggi il testo dell'studente. Per ogni frase, fornisci:
+    const task = this._currentPrompt;
+    const taskLine = task ? `La consegna era: "${task.title} — ${task.prompt}". Valuta se il testo risponde alla consegna.` : "";
+    const systemPrompt = `Sei un esaminatore di italiano B2 (livello CILS/CELI/PLIDA). Correggi il testo dell'studente. ${taskLine}
+Per ogni frase, fornisci:
 1. La frase originale
 2. La frase corretta (se necessario)
 3. Spiegazione dell'errore in cinese (中文)
@@ -124,20 +194,33 @@ Rispondi in formato JSON:
         result = { sentences: [], totalScore: 0, scores: {}, suggestions: [], rawResponse: response };
       }
 
-      this.displayCorrection(result, text);
+      this.displayCorrection(result);
       Utils.recordStudyLog("writing", 1, 0);
+
+      // 作文和批改结果落库，写作才有历史可回看
+      try {
+        await window.IDB.set(window.IDB.STORES.writings, `writing_${Date.now()}`, {
+          title: task ? task.title : "自由写作",
+          prompt: task ? task.prompt : "",
+          text,
+          result,
+          date: Date.now()
+        });
+      } catch (e) {
+        console.warn("[writing] 保存作文失败:", e);
+      }
     } catch (error) {
       Utils.toast(`批改失败: ${error.message}`, "error");
-      document.getElementById("correctionResult").innerHTML = "";
+      const box = document.getElementById("correctionResult");
+      if (box) box.innerHTML = "";
     } finally {
       btn.disabled = false;
       btn.textContent = "提交 AI 批改";
     }
   },
 
-  displayCorrection(result, originalText) {
-    const area = document.getElementById("correctionResult");
-
+  // 批改结果的 HTML，历史回看和当场批改共用同一份渲染
+  _correctionHtml(result) {
     let html = `
       <div class="anim-fade-in-up">
         <div class="card" style="margin-bottom:16px;border-left:4px solid var(--color-primary)">
@@ -193,9 +276,15 @@ Rispondi in formato JSON:
       html += `<div class="card" style="margin-top:16px"><div class="card-body"><p>${Utils.escapeHtml(result.rawResponse)}</p></div></div>`;
     }
 
-    html += `<div style="text-align:center;margin-top:24px"><button class="btn btn-secondary" onclick="App.goBack()">返回</button></div></div>`;
+    html += `</div>`;
+    return html;
+  },
 
-    area.innerHTML = html;
+  displayCorrection(result) {
+    const area = document.getElementById("correctionResult");
+    if (!area) return;
+    area.innerHTML = this._correctionHtml(result) +
+      `<div style="text-align:center;margin-top:24px"><button class="btn btn-secondary" onclick="App.goBack()">返回</button></div>`;
     area.scrollIntoView({ behavior: "smooth" });
   }
 };

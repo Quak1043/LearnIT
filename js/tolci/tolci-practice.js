@@ -224,7 +224,7 @@ const TolciPracticeModule = {
         </div>
         <div id="passageList"></div>
         <div style="margin-top:16px">
-          <button class="btn btn-secondary" onclick="TolciPracticeModule.render(document.getElementById('mainContent'),'${subject}')">← 返回</button>
+          <button class="btn btn-secondary" onclick="TolciPracticeModule.render(TolciPracticeModule._container||document.getElementById('mainContent'),'${subject}')">← 返回</button>
         </div>
       </div>
     `;
@@ -248,9 +248,8 @@ const TolciPracticeModule = {
         </div>
       `;
       el.addEventListener("click", () => {
-        this._state.passage = p;
         const questions = p.questions || [];
-        this.startPractice(container, subject, p.topic, Utils.shuffle(questions));
+        this.startPractice(container, subject, p.topic, Utils.shuffle(questions), p);
       });
       list.appendChild(el);
       requestAnimationFrame(() => {
@@ -267,7 +266,9 @@ const TolciPracticeModule = {
    * @param {string|null} topicId - 知识点 ID
    * @param {Array} questions - 题目数组
    */
-  startPractice(container, subject, topicId, questions) {
+  startPractice(container, subject, topicId, questions, passage) {
+    // 记住真正的挂载容器：学习模式挂的是 #studyContent，不是 #mainContent
+    this._container = container || document.getElementById("mainContent");
     this._state = {
       subject,
       topicId,
@@ -277,7 +278,8 @@ const TolciPracticeModule = {
       answers: [],
       startTime: Date.now(),
       questionStartTime: Date.now(),
-      passage: this._state.passage
+      // 显式传入，否则阅读文章会串到下一个学科
+      passage: passage || null
     };
 
     // 初始化右键菜单（仅一次）
@@ -364,7 +366,7 @@ const TolciPracticeModule = {
    * 处理选项点击
    */
   _handleChoice(q, selectedIndex) {
-    const container = document.getElementById("mainContent");
+    const container = this._container || document.getElementById("mainContent");
     const options = container.querySelectorAll(".quiz-option");
     options.forEach(o => o.classList.add("disabled"));
 
@@ -401,8 +403,11 @@ const TolciPracticeModule = {
     // 进度记录到 IndexedDB
     this._recordProgress(q, isCorrect, timeSpent);
 
-    // 记录学习日志
-    Utils.recordStudyLog("reading", 1, timeSpent);  // 复用 reading 字段记录 TOLC-I 做题量
+    // 学习模式里的"完成题数"
+    window.TolciTasksModule?.noteAnswered?.();
+
+    // TOLC-I 的做题量不要混进 B2 的 reading 统计，否则 B2 阅读成绩虚高
+    Utils.recordStudyLog("tolci", 1, timeSpent, isCorrect ? 1 : 0);
 
     // 延迟显示解析面板（滑入动画）
     setTimeout(() => {
@@ -492,8 +497,7 @@ const TolciPracticeModule = {
    */
   _nextQuestion() {
     this._state.currentIndex++;
-    const container = document.getElementById("mainContent");
-    this._renderQuestion(container);
+    this._renderQuestion(this._container || document.getElementById("mainContent"));
   },
 
   /**
@@ -507,7 +511,7 @@ const TolciPracticeModule = {
     const timeSpent = Math.round((Date.now() - state.startTime) / 1000);
     const config = this._subjectConfig[state.subject];
 
-    const container = document.getElementById("mainContent");
+    const container = this._container || document.getElementById("mainContent");
     container.innerHTML = `
       <div class="container-narrow">
         <div class="card anim-pop-in" style="text-align:center;padding:48px 24px">
@@ -532,7 +536,7 @@ const TolciPracticeModule = {
 
           <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
             <button class="btn btn-secondary" onclick="App.navigate('tolci-home')">返回 TOLC-I 首页</button>
-            <button class="btn btn-primary" onclick="TolciPracticeModule.render(document.getElementById('mainContent'),'${state.subject}')">继续练习</button>
+            <button class="btn btn-primary" onclick="TolciPracticeModule.render(TolciPracticeModule._container||document.getElementById('mainContent'),'${state.subject}')">继续练习</button>
           </div>
         </div>
       </div>
@@ -672,7 +676,7 @@ ${q.question}
       isCorrect,
       timeSpent,
       date: Date.now(),
-      dateStr: new Date().toISOString().split("T")[0]
+      dateStr: Utils.dateKey()
     };
     await window.IDB.set("tolciProgress", record.id, record);
   },

@@ -16,7 +16,11 @@ const SettingsModule = {
               <label style="display:block;margin-bottom:8px;font-weight:500">DeepSeek API Key</label>
               <input type="password" id="deepseekApiKey" placeholder="sk-..." 
                 style="width:100%;padding:10px;border:1px solid var(--border-color);border-radius:8px">
-              <p style="font-size:12px;color:var(--text-muted);margin-top:4px">用于 AI 写作批改和口语对话。部署后由服务器统一提供 Key（前端不保存）；本地直接打开文件时请填写你自己的 Key，填写后优先使用。</p>
+              <p style="font-size:12px;color:var(--text-muted);margin-top:4px">用于 AI 写作批改和口语对话。部署后由服务器统一提供 Key（前端不保存）；本地直接打开文件时请填写你自己的 Key，直接连 DeepSeek。</p>
+              <label style="display:block;margin:16px 0 8px;font-weight:500">API 中转口令（可选）</label>
+              <input type="password" id="apiProxyToken" placeholder="与服务端 API_PROXY_TOKEN 相同"
+                style="width:100%;padding:10px;border:1px solid var(--border-color);border-radius:8px">
+              <p style="font-size:12px;color:var(--text-muted);margin-top:4px">服务端设置了 <code>API_PROXY_TOKEN</code> 时必填，否则 /api/ai 会返回 401。</p>
             </div>
             <button class="btn btn-primary btn-sm" onclick="SettingsModule.saveApiKey()">保存</button>
           </div>
@@ -143,6 +147,10 @@ const SettingsModule = {
     if (apiKey) {
       document.getElementById("deepseekApiKey").value = apiKey;
     }
+    const proxyToken = window.Utils.lsGet("api_proxy_token") || "";
+    if (proxyToken) {
+      document.getElementById("apiProxyToken").value = proxyToken;
+    }
 
     // 加载设置
     const settings = window.Utils.lsGet("app_settings") || {};
@@ -153,22 +161,46 @@ const SettingsModule = {
     if (settings.soundEffects) document.getElementById("soundEffects").checked = true;
     
     if (settings.dailyTarget) document.getElementById("dailyTarget").value = settings.dailyTarget;
-    if (settings.fontSize) document.getElementById("fontSize").value = settings.fontSize;
+    if (settings.fontSize) {
+      document.getElementById("fontSize").value = settings.fontSize;
+      this.saveSetting("fontSize", settings.fontSize); // 恢复到全局样式
+    }
     if (settings.ttsSpeed) document.getElementById("ttsSpeed").value = settings.ttsSpeed;
   },
 
   saveApiKey() {
     const apiKey = document.getElementById("deepseekApiKey").value.trim();
-    if (apiKey) {
-      window.Utils.lsSet("deepseek_api_key", apiKey);
-      alert("API Key 已保存！");
-    }
+    const proxyToken = document.getElementById("apiProxyToken").value.trim();
+    // 置空要能清掉旧值，否则填错了没法改回来
+    if (apiKey) window.Utils.lsSet("deepseek_api_key", apiKey);
+    else window.localStorage.removeItem("deepseek_api_key");
+    if (proxyToken) window.Utils.lsSet("api_proxy_token", proxyToken);
+    else window.localStorage.removeItem("api_proxy_token");
+    alert("已保存！");
   },
 
   toggleSetting(key) {
     const settings = window.Utils.lsGet("app_settings") || {};
-    settings[key] = document.getElementById(key).checked;
+    const on = document.getElementById(key).checked;
+    settings[key] = on;
     window.Utils.lsSet("app_settings", settings);
+
+    // 悬浮翻译真正的实现在 TolciContextMenu 里，之前这个开关只是存了个值没人读
+    if (key === "hoverTranslate" && window.TolciContextMenu) {
+      window.TolciContextMenu.toggleTooltip(on);
+    }
+    // 每日提醒/闪卡提醒要用户授权通知权限，开关打开时顺手申请
+    if ((key === "dailyReminder" || key === "flashcardReminder") && on
+        && "Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().then(p => {
+        if (p !== "granted") {
+          settings[key] = false;
+          window.Utils.lsSet("app_settings", settings);
+          document.getElementById(key).checked = false;
+          window.Utils.toast("浏览器未授权通知，提醒无法开启", "warning");
+        }
+      });
+    }
   },
 
   saveSetting(key, value) {
@@ -177,7 +209,11 @@ const SettingsModule = {
     window.Utils.lsSet("app_settings", settings);
     
     if (key === "fontSize") {
-      document.documentElement.style.setProperty("--fs-body", value + "px");
+      // 项目里的字号变量是 --fs-* 一套；--fs-body 根本不存在，改了也没效果
+      const px = parseInt(value, 10) || 16;
+      document.documentElement.style.setProperty("--fs-base", px + "px");
+      document.documentElement.style.setProperty("--fs-md", (px + 2) + "px");
+      document.documentElement.style.setProperty("--fs-lg", (px + 6) + "px");
     }
   },
 
@@ -200,7 +236,8 @@ const SettingsModule = {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "learnit_backup_" + new Date().toISOString().split("T")[0] + ".json";
+    // 用本地日期做文件名，别用 UTC（凌晨导出会差一天）
+    a.download = "learnit_backup_" + window.Utils.dateKey() + ".json";
     a.click();
   },
 
@@ -243,8 +280,14 @@ const SettingsModule = {
   async clearData() {
     if (confirm("确定要清除所有学习数据吗？此操作不可恢复！")) {
       if (confirm("再次确认：所有数据将被永久删除")) {
-        // 清除本地存储
-        window.localStorage.clear();
+        // 只清学习数据，别把登录态和 API Key 一起删了
+        // （localStorage.clear() 会顺手删掉 currentUser 与 deepseek_api_key，
+        //   清完刷新就被踢回登录页，看起来像"数据清空把账号也清掉了"）
+        window.localStorage.removeItem("app_settings");
+        window.localStorage.removeItem("dailyTaskTargets");
+        Object.keys(window.localStorage)
+          .filter(k => k.startsWith("dailyTasks_"))
+          .forEach(k => window.localStorage.removeItem(k));
         await window.Storage.clearAll();
         alert("数据已清除");
         window.location.reload();
