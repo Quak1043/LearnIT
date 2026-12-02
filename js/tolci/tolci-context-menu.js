@@ -8,7 +8,8 @@
  *      - 移动端长按 800ms 触发相同菜单
  *   2. initTooltip() - 初始化悬浮翻译
  *      - 鼠标悬浮在意大利语单词上时弹出 tooltip 显示中文翻译
- *      - 从 window.TolciVocabData.dictionary 查询
+ *      - 查词顺序：B2 页 = B2 词库 > 扩充词表；TOLC 页 = TOLC 词典 > B2 词库 > 扩充词表
+ *      - 扩充词表在 js/data/glossary-data.js（由 tools/build-glossary.mjs 生成）
  *      - 可在设置中开启/关闭
  *   3. showContextMenu(x, y, word, context, subject, sourceId)
  *   4. hideContextMenu()
@@ -220,6 +221,17 @@ const TolciContextMenu = {
   },
 
   /**
+   * 扩充词表（悬浮翻译兜底）
+   * 语料统计出的高频词，只在与 B2/TOLC 词典都不冲突时生效
+   */
+  _getGlossary() {
+    try {
+      return window.GlossaryData?.words || {};
+    } catch (e) {}
+    return {};
+  },
+
+  /**
    * 获取 B2 词汇表（扁平化）
    */
   _getB2Vocabulary() {
@@ -302,9 +314,13 @@ const TolciContextMenu = {
     try {
       // 两套词库分开建：B2 是通用词、TOLC 是学术词，同一个词可能意思不同
       // （lavoro 在 B2 是"工作"、在物理题里是"功"），查的时候按当前页面选优先级
+      // 扩充词表只补缺：Object.assign 后面的覆盖前面的，所以专业词典放在后面，
+      // 同一个词有精确义项时（lavoro 在 TOLC 是"功"）不会被通用词表覆盖。
       this._dictCache = {
-        b2: build(this._getB2Vocabulary()),
-        tolci: build(window.TolciVocabData?.dictionary || {}),
+        b2: build(Object.assign({}, this._getGlossary(), this._getB2Vocabulary())),
+        tolci: build(
+          Object.assign({}, this._getGlossary(), window.TolciVocabData?.dictionary || {})
+        ),
       };
     } catch (e) {
       this._dictCache = { b2: new Map(), tolci: new Map() };
