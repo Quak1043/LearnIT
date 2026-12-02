@@ -127,7 +127,7 @@ vercel --prod
 - **本地模式密码**用 PBKDF2-SHA256 加盐哈希保存在 localStorage（老版本 btoa 数据会在登录时自动升级）。这不是真正的账号体系，换浏览器/清缓存即丢，只适合自己一台设备用。
 - **云端同步要先部署 `firestore.rules`**。没部署时 Firestore 默认拒绝一切读写，应用会退回纯本地模式（数据在 IndexedDB，换设备不带走）；设置页的「云端同步」卡片会显示实际状态。
 - **AI 功能需要自备 API Key**，在设置页填 DeepSeek Key；也可以部署 `api/ai.js` 并把 Key 放在环境变量 `DEEPSEEK_API_KEY` 里。该接口没有登录鉴权，公开部署时请设置 `API_PROXY_TOKEN` 并只自用。
-- **TOLC-I 逻辑题库**有 77 道题，其中数字序列类题目以填空方式作答（匹配题和简答题的判分逻辑见 `js/modules/quiz-engine.js`）。
+- **TOLC-I 题库共 356 题**：数学 93、物理 65、化学 65、逻辑 75、阅读 58（12 篇）。选项位置在生成后重新做过均衡打乱，正确答案在 A–E 上均匀分布，解析里的「选项 X」已同步改写。
 - 前端没有构建步骤，也没有单元测试；`tests/` 下有一套 jsdom 冒烟脚本（30 条路由 + 12 项关键交互），跑法见 [tests/README.md](tests/README.md)。它只验证"不报错、不白屏"，不验证样式和数据正确性。
 
 ## 📦 部署
@@ -233,7 +233,7 @@ LearnIT/
 │   │   ├── progress.js
 │   │   └── ...
 │   ├── tolci/            # TOLC-I 模块
-│   │   ├── data/         # TOLC-I 题库（5 科）
+│   │   ├── data/         # TOLC-I 题库：数学 93 / 物理 65 / 化学 65 / 逻辑 75 / 阅读 58
 │   │   └── tolci-*.js    # TOLC-I 功能（7 个）
 │   └── utils/            # 工具函数
 │       ├── storage.js    # IndexedDB + Firestore 双写

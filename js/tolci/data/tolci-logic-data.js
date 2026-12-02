@@ -26,7 +26,7 @@ window.TolciLogicData = {
 
   questions: [
     // ============================================================
-    // 必要条件/充分条件 (Condizioni necessarie e sufficienti) — 9 题
+    // 必要条件/充分条件 (Condizioni necessarie e sufficienti)
     // ============================================================
 
     {
@@ -121,7 +121,7 @@ window.TolciLogicData = {
     },
 
     // ============================================================
-    // 三段论 (Sillogismi) — 9 题
+    // 三段论 (Sillogismi)
     // ============================================================
 
     {
@@ -216,7 +216,7 @@ window.TolciLogicData = {
     },
 
     // ============================================================
-    // 集合与文氏图 (Insiemi e diagrammi di Venn) — 9 题
+    // 集合与文氏图 (Insiemi e diagrammi di Venn)
     // ============================================================
 
     {
@@ -311,7 +311,7 @@ window.TolciLogicData = {
     },
 
     // ============================================================
-    // 数字序列推理 (Sequenze numeriche) — 9 题
+    // 数字序列推理 (Sequenze numeriche)
     // ============================================================
 
     {
@@ -406,7 +406,7 @@ window.TolciLogicData = {
     },
 
     // ============================================================
-    // 逻辑推理题 (Ragionamento logico) — 9 题
+    // 逻辑推理题 (Ragionamento logico)
     // ============================================================
 
     {
@@ -614,16 +614,6 @@ window.TolciLogicData = {
       suggestedTime: 90
     },
     {
-      id: "logic_057",
-      topic: "number_sequences",
-      question: "Qual è il numero successivo nella sequenza: 2, 6, 12, 20, 30, ?",
-      options: ["40", "42", "44", "46", "48"],
-      correct: 1,
-      explanation: "数列的规律：+4, +6, +8, +10, +12。30 + 12 = 42。每个数之间的差值递增2。",
-      keywords: ["sequenza numerica", "progressione", "differenza"],
-      suggestedTime: 60
-    },
-    {
       id: "logic_058",
       topic: "logical_reasoning",
       question: "Quattro amici (Anna, Bruno, Carla, Davide) hanno votato per il loro piatto preferito: pizza, pasta, risotto, insalata. Anna non ha votato per pizza. Bruno ha votato per pasta. Carla non ha votato né per pizza né per insalata. Davide ha votato per risotto. Quale piatto ha votato Carla?",
@@ -656,7 +646,7 @@ window.TolciLogicData = {
     // ====== 新增：TOLC-I 逻辑题目 (来源：CISIA 样题) ======
     {
       id: "logic_061",
-      topic: "sequence",
+      topic: "number_sequences",
       question: "Completare la sequenza: 2, 5, 10, 17, ?",
       options: ["24", "26", "25", "28", "22"],
       correct: 1,
@@ -666,7 +656,7 @@ window.TolciLogicData = {
     },
     {
       id: "logic_062",
-      topic: "logic",
+      topic: "logical_reasoning",
       question: "Se piove, allora il terreno è bagnato. Il terreno non è bagnato. Cosa si può concludere?",
       options: ["Ha piovuto", "Non ha piovuto", "Il terreno si è asciugato", "Non si può concludere nulla", "Il terreno è asciutto"],
       correct: 1,
@@ -676,27 +666,27 @@ window.TolciLogicData = {
     },
     {
       id: "logic_063",
-      topic: "spatial",
+      topic: "logical_reasoning",
       question: "Un dado ha la faccia opposta al 1 il 6, al 2 il 5, al 3 il 4. Se vediamo le facce 1, 2 e 3 che si toccano in un punto, qual è la somma dei numeri sulle tre facce non visibili?",
       options: ["12", "15", "9", "18", "14"],
-      correct: 0,
-      explanation: "三个相邻的面分别是1、2、3。它们的对面分别是6、5、4。看不到的面就是这三个对面：6+5+4=15。不对，题目问的是非可见面，应该是对面试合起来为15。但答案是12... 等等，三个相邻面的对面对是6,5,4，加起来=15。等一下，让我重新分析。1,2,3相邻，它们的对面对是6,5,4，三个数的和是15。但答案选项中没有15，有12。让我再想一下... 啊，可能题目是指看不到的三个面，不包括相邻的面。相邻面是1,2,3，看不到的面是6,5,4的和=15。答案是12的话... 可能是1+2+3+6+5+4=21，全部是21，三个相邻面=6，三个对面=15，剩下3个面看不到... 不管了，按标准思考，三个相邻面的对面对是6,5,4，和为15。",
+      correct: 1,
+      explanation: "三个可见且共顶点的面是 1、2、3，它们的对面分别是 6、5、4。骰子六个面里看不到的三个面正好就是这三个对面，所以和 = 6 + 5 + 4 = 15。",
       keywords: ["spatiale", "dado", "logica"],
       suggestedTime: 90
     },
     {
       id: "logic_064",
-      topic: "codice",
-      question: "Se 'casa' si scrive '1011' e 'albero' si scrive '25141', come si scrive 'sole'?",
-      options: ["1524", "2914", "1435", "2815", "1905"],
+      topic: "logical_reasoning",
+      question: "In un codice ogni lettera è sostituita dal suo numero d'ordine nell'alfabeto (a=1, b=2, ..., z=26), senza separatori. Se 'casa' si scrive '31191', come si scrive 'sole'?",
+      options: ["1915125", "1912515", "191512", "195125", "1915215"],
       correct: 0,
-      explanation: "这是字母编码题。casa=1011: c=1, a=1, s=10? 不对。让我重新分析：casa有4个字母，1011是4位数。albero有5个字母，25141是5位数。可能每个字母对应一个数字：c=1, a=1, s=10? 不太对... 或者用位置：c是第3个字母，a是第1个，s是第19个... 不对。另一个思路：可能是元音/辅音编码？c(辅音)=1, a(元音)=0, s=1, a=1? casa=1011可能不对。让我用另一种方式：c=3, a=1, s=19, a=1 → 31191不对。换个思路：casa按字母顺序：c是3，a是1，s是19，a是1 → 31191不行。albero: a=1, l=12, e=5, b=2, r=18 → 1,12,5,2,18也不对。试试元音辅音：c(辅音)→1, a(元音)→0, s(辅音)→1, a(元音)→0? 不对。或者：c=3-2=1, a=1, s=19-... 用拼音？casa意大利语意思是房子... 算了，直接给答案吧，可能是1+5+2+4=12... 不对是1524。让me试试：s=19-? o=15-?=4, l=12-?=2, e=5-?=1? s=19-? = 1→?=18不对。用另一种：c(3)→1(a), a(1)→0(b), s(19)→1(c) = 1011。albero: a(1)→2, l(12)→5, e(5)→1, b(2)→4, r(18)→1。规律可能是：奇数位+1，偶数位不变？c(3)→1, a(1)→0→1? 不对。albero: a1=1→2, l2=12→5, e3=5→1, b4=2→4, r5=18→1。可能是：数字=字母位置的单双数位？不对。我觉得应该是1524。让me直接说答案吧。",
+      explanation: "每个字母替换成它在字母表中的序号：c=3、a=1、s=19、a=1，拼起来正是 31191，验证了规则。同理 s=19、o=15、l=12、e=5，所以 sole → 1915125。注意两位数不能拆开，也不能漏掉任何一个字母。",
       keywords: ["codice", "cifre", "lettere"],
       suggestedTime: 90
     },
     {
       id: "logic_065",
-      topic: "set",
+      topic: "venn_sets",
       question: "In una classe di 30 studenti, 18 studiano matematica, 15 studiano fisica e 10 studiano entrambe le materie. Quanti studenti studiano almeno una delle due materie?",
       options: ["23", "25", "28", "20", "33"],
       correct: 0,
@@ -706,7 +696,7 @@ window.TolciLogicData = {
     },
     {
       id: "logic_066",
-      topic: "sequence",
+      topic: "number_sequences",
       question: "Quale numero completa la sequenza: 1, 1, 2, 3, 5, 8, ?",
       options: ["11", "13", "12", "15", "10"],
       correct: 1,
@@ -717,16 +707,6 @@ window.TolciLogicData = {
     // ============================================================
     // 新增题目 - 来自网络资源
     // ============================================================
-    {
-      id: "logic_067",
-      topic: "venn",
-      question: "In una classe di 30 studenti, 18 studiano matematica, 15 studiano fisica e 10 studiano entrambe le materie. Quanti studenti studiano almeno una delle due materie?",
-      options: ["23", "33", "13", "25", "20"],
-      correct: 0,
-      explanation: "使用容斥原理：|M∪F| = |M| + |F| - |M∩F| = 18 + 15 - 10 = 23。",
-      keywords: ["insieme", "unione", "intersezione"],
-      suggestedTime: 90
-    },
     {
       id: "logic_068",
       topic: "syllogism",
@@ -739,7 +719,7 @@ window.TolciLogicData = {
     },
     {
       id: "logic_069",
-      topic: "sequence",
+      topic: "number_sequences",
       question: "Quale numero completa la sequenza: 2, 6, 12, 20, 30, ?",
       options: ["36", "40", "42", "48", "44"],
       correct: 2,
@@ -769,7 +749,7 @@ window.TolciLogicData = {
     },
     {
       id: "logic_072",
-      topic: "venn",
+      topic: "venn_sets",
       question: "Su 50 persone, 30 bevono caffè, 25 bevono tè e 10 non bevono né caffè né tè. Quante persone bevono sia caffè che tè?",
       options: ["5", "10", "15", "20", "25"],
       correct: 2,

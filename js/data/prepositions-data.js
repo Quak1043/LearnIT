@@ -62,10 +62,10 @@ window.PrepositionsData = {
     {id: "prep_043", category: "fixed", type: "choice", question: "A ___ volta", options: ["mia", "tua", "nostra", "loro"], correct: 0, explanation: "'a mia volta' 是固定搭配，表示轮到我。", tip: "固定搭配。"},
     {id: "prep_044", category: "fixed", type: "choice", question: "In ___ tempo", options: ["ogni", "qualche", "nessun", "altro"], correct: 3, explanation: "'in altro tempo' 是固定搭配，表示在其他时候。", tip: "固定搭配。"},
     {id: "prep_045", category: "fixed", type: "choice", question: "Da ___ parte", options: ["mia", "tua", "nostra", "loro"], correct: 0, explanation: "'da parte mia' 是固定搭配，表示就我而言。", tip: "固定搭配。"},
-    {id: "prep_046", category: "fixed", type: "choice", question: "In ___", options: ["futuro", "passato", "presente", "seguito"], correct: 3, explanation: "'in seguito' 是固定搭配，表示随后。", tip: "固定搭配。"},
+    {id: "prep_046", category: "fixed", type: "choice", question: "Non ho capito subito; in ___, dopo qualche giorno, la situazione è migliorata.", options: ["futuro", "passato", "presente", "seguito"], correct: 3, explanation: "'in seguito' 是固定搭配，表示“随后、之后”。", tip: "固定搭配：in seguito = 随后。"},
     {id: "prep_047", category: "fixed", type: "choice", question: "Alla ___ di", options: ["fine", "lungo", "stesso", "via"], correct: 0, explanation: "'alla fine' 是固定搭配，表示最终。", tip: "最终用 alla fine。"},
     {id: "prep_048", category: "fixed", type: "choice", question: "Per nessun ___", options: ["caso", "l'appunto", "conto", "strada"], correct: 2, explanation: "'per nessun conto' 是固定搭配，表示绝不。", tip: "绝不。"},
-    {id: "prep_049", category: "fixed", type: "choice", question: "In ___", options: ["futuro", "passato", "generale", "presente"], correct: 2, explanation: "'in generale' 是固定搭配，表示通常。", tip: "通常用 in generale。"},
+    {id: "prep_049", category: "fixed", type: "choice", question: "In ___, gli italiani preferiscono la pasta alla carne.", options: ["futuro", "passato", "generale", "presente"], correct: 2, explanation: "'in generale' 是固定搭配，表示“通常、总体而言”。", tip: "固定搭配：in generale = 通常。"},
     {id: "prep_050", category: "fixed", type: "choice", question: "A ___ di mano", options: ["piacere", "portata", "lungo", "tempo"], correct: 1, explanation: "'a portata di mano' 是固定搭配，表示触手可及。", tip: "固定搭配要记牢。"}
   ]
 };

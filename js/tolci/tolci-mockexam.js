@@ -344,7 +344,7 @@ const TolciMockExamModule = {
     // 标记选项
     const options = document.querySelectorAll("#examOptions .quiz-option");
     options.forEach(o => { o.classList.add("disabled"); o.style.pointerEvents = "none"; });
-    options[selectedIndex].classList.add(isCorrect ? "correct" : "incorrect");
+    options[selectedIndex]?.classList.add(isCorrect ? "correct" : "incorrect");
     if (!isCorrect) options[correctIndex]?.classList.add("correct");
 
     // 动画反馈
