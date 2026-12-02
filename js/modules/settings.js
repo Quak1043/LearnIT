@@ -287,6 +287,7 @@ const SettingsModule = {
   async exportData() {
     const storeNames = [
       "progress", "mistakes", "flashcards", "settings", "dailyTasks", "studyLog",
+      "writings", "speaking", "answers",
       "tolciProgress", "tolciMistakes", "tolciVocab", "tolciMockResults", "tolciTasks"
     ];
     const data = { exportDate: new Date().toISOString(), settings: window.Utils.lsGet("app_settings") || {}, stores: {} };

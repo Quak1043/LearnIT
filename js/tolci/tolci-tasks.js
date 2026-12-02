@@ -473,8 +473,9 @@ const TolciTasksModule = {
   /**
    * 加载学习内容
    */
-  _loadStudyContent(container, task) {
+  async _loadStudyContent(container, task) {
     const contentEl = container.querySelector("#studyContent");
+    if (window.Adaptive) await window.Adaptive.init();
 
     if (task.type === "vocab") {
       // 词汇复习 - 跳转到词汇本
@@ -500,11 +501,17 @@ const TolciTasksModule = {
         const selected = Utils.shuffle(passages).slice(0, task.target);
         const allQuestions = selected.flatMap(p => (p.questions || []).map(q => ({ ...q, _passage: p, _subject: task.subject })));
         TolciPracticeModule._state.passage = null;
-        TolciPracticeModule.startPractice(contentEl, task.subject, null, Utils.shuffle(allQuestions));
+        // 错过的题优先（多篇文章混在一起时按全局权重排，不按文章归属）
+        const ordered = window.Adaptive
+          ? window.Adaptive.order("tolci:" + task.subject, allQuestions)
+          : Utils.shuffle(allQuestions);
+        TolciPracticeModule.startPractice(contentEl, task.subject, null, ordered);
       } else {
-        // 其他学科 - 随机抽取题目
-        const questions = Utils.shuffle(data.questions || []).slice(0, task.target);
-        TolciPracticeModule.startPractice(contentEl, task.subject, null, questions);
+        // 其他学科 - 按做题状态加权抽题
+        const pool = window.Adaptive
+          ? window.Adaptive.order("tolci:" + task.subject, data.questions || [])
+          : Utils.shuffle(data.questions || []);
+        TolciPracticeModule.startPractice(contentEl, task.subject, null, pool.slice(0, task.target));
       }
     }
   },

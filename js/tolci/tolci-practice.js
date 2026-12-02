@@ -96,8 +96,8 @@ const TolciPracticeModule = {
             <div class="card-body" style="padding:20px;display:flex;align-items:center;gap:16px">
               <div style="font-size:36px">🎲</div>
               <div style="flex:1">
-                <h3 style="margin:0 0 4px;color:${config.color}">综合随机练习</h3>
-                <p style="margin:0;font-size:14px;color:var(--text-muted)">从全部题目中随机抽取 ${isReading ? "文章" : "10 题"}，综合训练</p>
+                <h3 style="margin:0 0 4px;color:${config.color}">综合练习</h3>
+                <p style="margin:0;font-size:14px;color:var(--text-muted)">按你的做题状态优先抽 ${isReading ? "文章" : "10 题"}（做错过的先出）</p>
               </div>
               <span style="font-size:20px;color:${config.color}">→</span>
             </div>
@@ -113,13 +113,17 @@ const TolciPracticeModule = {
     `;
 
     // 综合随机练习
-    container.querySelector("#randomPracticeCard").addEventListener("click", () => {
+    container.querySelector("#randomPracticeCard").addEventListener("click", async () => {
+      if (window.Adaptive) await window.Adaptive.init();
       if (isReading) {
         this._showPassageSelector(container, subject);
       } else {
         const allQuestions = data.questions || [];
-        const selected = Utils.shuffle(allQuestions).slice(0, Math.min(10, allQuestions.length));
-        this.startPractice(container, subject, null, selected);
+        // 按错的题优先：Adaptive 没数据时等价于随机
+        const pool = window.Adaptive
+          ? window.Adaptive.order("tolci:" + subject, allQuestions)
+          : Utils.shuffle(allQuestions);
+        this.startPractice(container, subject, null, pool.slice(0, Math.min(10, pool.length)));
       }
     });
 
@@ -191,8 +195,11 @@ const TolciPracticeModule = {
             </div>
           </div>
         `;
-        el.addEventListener("click", () => {
-          const selected = Utils.shuffle(topicQuestions);
+        el.addEventListener("click", async () => {
+          if (window.Adaptive) await window.Adaptive.init();
+          const selected = window.Adaptive
+            ? window.Adaptive.order("tolci:" + subject, topicQuestions)
+            : Utils.shuffle(topicQuestions);
           this.startPractice(container, subject, topic.id, selected);
         });
         topicList.appendChild(el);
@@ -247,9 +254,13 @@ const TolciPracticeModule = {
           <p style="margin:0;font-size:13px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${Utils.escapeHtml(p.text.substring(0, 100))}...</p>
         </div>
       `;
-      el.addEventListener("click", () => {
+      el.addEventListener("click", async () => {
+        if (window.Adaptive) await window.Adaptive.init();
         const questions = p.questions || [];
-        this.startPractice(container, subject, p.topic, Utils.shuffle(questions), p);
+        const ordered = window.Adaptive
+          ? window.Adaptive.order("tolci:" + subject, questions)
+          : Utils.shuffle(questions);
+        this.startPractice(container, subject, p.topic, ordered, p);
       });
       list.appendChild(el);
       requestAnimationFrame(() => {
@@ -399,6 +410,10 @@ const TolciPracticeModule = {
       // 错题记录到 IndexedDB
       this._recordMistake(q, selectedIndex, correctIndex);
     }
+
+    // 自适应出题：只更新内存统计。逐次作答由 _recordProgress 落进 tolciProgress，
+    // 这里再写一份会让下次启动聚合成两倍次数、正确率算错
+    if (window.Adaptive) window.Adaptive.record("tolci:" + this._state.subject, q.id, isCorrect);
 
     // 进度记录到 IndexedDB
     this._recordProgress(q, isCorrect, timeSpent);

@@ -8,7 +8,8 @@
 // ===== IndexedDB 封装 =====
 const DB_NAME = "learnitalian_db";
 // v3 加了 writings / speaking（写作、口语的练习记录落库，才有历史可回看）
-const DB_VERSION = 4;
+// v5 加了 answers（每题一条聚合记录，自适应出题按它算权重）
+const DB_VERSION = 5;
 const STORES = {
   progress: "progress",       // 学习进度
   mistakes: "mistakes",       // 错题本
@@ -24,7 +25,8 @@ const STORES = {
   tolciMistakes: "tolciMistakes",       // TOLC-I 错题本
   tolciVocab: "tolciVocab",             // TOLC-I 学术词汇本
   tolciMockResults: "tolciMockResults", // TOLC-I 模考成绩
-  tolciTasks: "tolciTasks"              // TOLC-I 每日任务
+  tolciTasks: "tolciTasks",             // TOLC-I 每日任务
+  answers: "answers"                    // 每题作答聚合（自适应出题用）
 };
 
 let idb = null;

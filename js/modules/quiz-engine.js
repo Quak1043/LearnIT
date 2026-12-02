@@ -16,7 +16,14 @@ const QuizEngine = {
   async start(container, questions, options = {}) {
     this._container = container;
     this._originalQuestions = questions;
-    this._questions = Utils.shuffle(questions);
+    // 自适应出题：做错过的、正确率低的题优先出现；没有历史时等价于随机
+    const token = (this._startToken = (this._startToken || 0) + 1);
+    if (window.Adaptive) await window.Adaptive.init();
+    // await 期间用户可能已经切页：容器被 App.navigate 换成别的页面了，就别再往上写
+    if (token !== this._startToken || !container.isConnected) return;
+    this._questions = window.Adaptive
+      ? window.Adaptive.order(options.module || "unknown", questions)
+      : Utils.shuffle(questions);
     this._currentIndex = 0;
     this._correctCount = 0;
     this._answers = [];
@@ -181,6 +188,9 @@ const QuizEngine = {
       timeSpent: Math.round((Date.now() - this._questionStartTime) / 1000)
     });
 
+    // 记到自适应出题的题粒度统计里，下次抽题会照着它加权
+    if (window.Adaptive) window.Adaptive.record(this._options.module || "unknown", q.id, isCorrect);
+
     // 音效反馈（设置里"音效反馈"打开时才响）
     Utils.playFeedback(isCorrect);
 
@@ -269,6 +279,8 @@ const QuizEngine = {
       isCorrect,
       timeSpent: Math.round((Date.now() - this._questionStartTime) / 1000)
     });
+
+    if (window.Adaptive) window.Adaptive.record(this._options.module || "unknown", q.id, isCorrect);
 
     Utils.playFeedback(isCorrect);
 
