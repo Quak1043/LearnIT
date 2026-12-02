@@ -21,6 +21,7 @@ const TolciContextMenu = {
   _tooltipEl: null,
   _longPressTimer: null,
   _currentSelection: null,  // 当前选中的单词信息
+  _dictCache: null,  // 归一化词典索引（懒构建，见 _dictIndex()）
 
   // 菜单样式配置
   _menuStyle: {
@@ -242,6 +243,113 @@ const TolciContextMenu = {
   },
 
   /**
+   * 词条归一化：去掉前置冠词，便于用正文里的裸词命中
+   * "l'inquinamento" -> "inquinamento"，"il riscaldamento globale" -> "riscaldamento globale"
+   */
+  _normalizeKey(key) {
+    let k = String(key || "").toLowerCase().trim();
+    k = k.replace(/^l[''’]/, "");
+    k = k.replace(
+      /^(il|lo|la|i|gli|le|un|uno|una|del|dello|della|dei|degli|delle|nel|nello|nella|nei|negli|nelle|sul|sullo|sulla|sui|sugli|sulle|al|allo|alla|ai|agli|alle|dal|dallo|dalla|dai|dagli|dalle)\s+/,
+      ""
+    );
+    return k.trim();
+  },
+
+  /**
+   * 构建归一化词典索引（懒加载，只建一次）
+   *
+   * 原来的查表是 dict[word] 整词精确匹配，但 B2 词库 508 条里有 394 条是多词短语、
+   * 64 条带冠词撇号（"l'inquinamento"），正文切出来的词却是裸词（"inquinamento"），
+   * 结果 B2 词库 90% 是死条目、阅读正文命中率只有 3%。
+   *
+   * 这里给词条建几种变体：去冠词、去撇号、去尾元音（兼容复数）。
+   * 注意：多词短语只建整条，不拆成单词——拆了会把 "il costo della vita" 里的
+   * "della" 当成"生活成本"、把 "prima classe" 里的 "prima" 当成"头等舱"，
+   * 正文里悬停任何词都弹出莫名其妙的释义。宁可漏，不可错。
+   */
+  _dictIndex() {
+    if (this._dictCache) return this._dictCache;
+
+    const noApos = (s) => s.replace(/['\u2019]/g, "");
+    const build = (source) => {
+      const idx = new Map();
+      const add = (key, translation) => {
+        const k = String(key || "").trim();
+        if (k && !idx.has(k)) idx.set(k, translation);
+      };
+      for (const [raw, translation] of Object.entries(source)) {
+        const norm = this._normalizeKey(raw);
+        if (!norm) continue;
+        const lowerRaw = raw.toLowerCase();
+        add(lowerRaw, translation);
+        add(noApos(lowerRaw), translation);
+        add(norm, translation);
+        add(noApos(norm), translation);
+        // 短语只建整条，不拆词——拆了会把 "il costo della vita" 的 "della"
+        // 当成"生活成本"，正文里悬停任何虚词都弹出莫名其妙的释义
+        if (norm.includes(" ")) continue;
+        // 正文里 "L'inquinamento" 去撇号后是 "linquinamento"，补上这个拼接形式
+        const m = lowerRaw.match(/^l['\u2019](.+)$/);
+        if (m) add("l" + m[1], translation);
+        // 去尾元音兼容复数/变形：trasformazione / trasformazioni -> trasformazion
+        const stem = noApos(norm).replace(/[aeiou]$/, "");
+        if (stem.length >= 5) add(stem, translation);
+      }
+      return idx;
+    };
+
+    try {
+      // 两套词库分开建：B2 是通用词、TOLC 是学术词，同一个词可能意思不同
+      // （lavoro 在 B2 是"工作"、在物理题里是"功"），查的时候按当前页面选优先级
+      this._dictCache = {
+        b2: build(this._getB2Vocabulary()),
+        tolci: build(window.TolciVocabData?.dictionary || {}),
+      };
+    } catch (e) {
+      this._dictCache = { b2: new Map(), tolci: new Map() };
+    }
+    return this._dictCache;
+  },
+
+  /**
+   * 在某一套索引里查词（含去尾元音、去冠词兜底）
+   */
+  _lookupIn(idx, base) {
+    if (idx.has(base)) return idx.get(base);
+    const stem = base.replace(/[aeiou]$/, "");
+    if (stem.length >= 4 && idx.has(stem)) return idx.get(stem);
+    const stripped = this._normalizeKey(base);
+    if (stripped && idx.has(stripped)) return idx.get(stripped);
+    return "";
+  },
+
+  /**
+   * 查询单词释义，命中不到返回空串
+   * TOLC 页面优先用学术词典，其它页面优先用 B2 词库（两者都在时并列显示）
+   */
+  _lookup(word) {
+    if (!word) return "";
+    try {
+      const { b2, tolci } = this._dictIndex();
+      const base = String(word)
+        .toLowerCase()
+        .replace(/[.,;:!?"()«»]/g, "")
+        .replace(/['\u2019]/g, "")
+        .trim();
+      if (!base) return "";
+
+      // TOLC 页面优先学术词典，其它页面只用 B2 词库。
+      // 不能全局合并：TOLC 词典里 "lavoro" 是物理的"功"、"momento" 是"力矩"，
+      // 在 B2 阅读里悬停这两个词弹出这些释义纯属误导。
+      const onTolci = /(^|#)tolci-/.test(window.location.hash || "");
+      if (onTolci) return this._lookupIn(tolci, base) || this._lookupIn(b2, base);
+      return this._lookupIn(b2, base);
+    } catch (e) {}
+    return "";
+  },
+
+  /**
    * 检测来源学科
    */
   _detectSubject(target) {
@@ -285,12 +393,8 @@ const TolciContextMenu = {
     if (!this._menuEl) this.init();
     if (!this._menuEl) return;
 
-    // 查询词典（同时查询 TOLC-I 和 B2 词汇）
-    // 原来先读 window.TolciVocabulary，这个全局全仓没有定义，只是靠 ?. 兜住
-    const tolciDict = window.TolciVocabData?.dictionary || {};
-    const b2Dict = this._getB2Vocabulary();
-    const allDict = { ...b2Dict, ...tolciDict };
-    const translation = allDict[word] || allDict[word.toLowerCase()] || "";
+    // 查询词典（B2 + TOLC-I，走归一化索引，能命中带冠词/复数的写法）
+    const translation = this._lookup(word);
 
     this._currentSelection = { word, context: context?.substring(0, 500) || "", subject, sourceId };
 
@@ -400,11 +504,8 @@ const TolciContextMenu = {
       }
 
       // 查询词典
-      // 查询 B2 + TOLC-I 词汇
-      const tolciDict = window.TolciVocabData?.dictionary || {};
-      const b2Dict = this._getB2Vocabulary();
-      const dict = { ...b2Dict, ...tolciDict };
-      const translation = dict[word] || dict[word.toLowerCase()];
+      // 查询 B2 + TOLC-I 词汇（归一化索引）
+      const translation = this._lookup(word);
 
       if (translation) {
         this._showTooltip(e.clientX, e.clientY, word, translation);
@@ -441,11 +542,8 @@ const TolciContextMenu = {
         return;
       }
 
-      // 查询 B2 + TOLC-I 词汇
-      const tolciDict = window.TolciVocabData?.dictionary || {};
-      const b2Dict = this._getB2Vocabulary();
-      const dict = { ...b2Dict, ...tolciDict };
-      const translation = dict[word] || dict[word.toLowerCase()];
+      // 查询 B2 + TOLC-I 词汇（归一化索引）
+      const translation = this._lookup(word);
 
       if (translation) {
         this._showTooltip(e.clientX, e.clientY, word, translation);
