@@ -72,57 +72,73 @@
         <span>总览</span>
       </button>
 
-      <!-- B2 与 TOLC-I 是两条并列的备考线，各占一节，谁也不从属于谁 -->
-      <div class="sidebar-section sidebar-section-b2">
-        <span class="sidebar-section-title">B2 意大利语</span>
-        <button class="nav-item" data-route="b2-home" onclick="App.navigate('b2-home')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span>B2 模块</span>
+      <!-- B2 与 TOLC-I 是两条并列的备考线，各占一个可折叠目录，谁也不从属于谁 -->
+      <div class="sidebar-folder sidebar-folder-b2" data-folder="b2">
+        <button class="sidebar-folder-head" onclick="App.toggleFolder('b2')" aria-expanded="false" aria-controls="sidebarFolderB2">
+          <span class="folder-dot"></span>
+          <span class="folder-name">B2 意大利语</span>
+          <svg class="folder-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
         </button>
-        <button class="nav-item" data-route="practice" onclick="App.navigate('practice')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span>练习</span>
-        </button>
-        <button class="nav-item" data-route="mockexam" onclick="App.navigate('mockexam')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
-          <span>模拟考</span>
-        </button>
-        <button class="nav-item" data-route="mistakes" onclick="App.navigate('mistakes')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          <span>错题本</span>
-        </button>
-        <button class="nav-item" data-route="progress" onclick="App.navigate('progress')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-          <span>进度</span>
-        </button>
+        <div class="sidebar-folder-body" id="sidebarFolderB2">
+          <div class="sidebar-folder-inner">
+            <button class="nav-item" data-route="b2-home" onclick="App.navigate('b2-home')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>B2 模块</span>
+            </button>
+            <button class="nav-item" data-route="practice" onclick="App.navigate('practice')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>练习</span>
+            </button>
+            <button class="nav-item" data-route="mockexam" onclick="App.navigate('mockexam')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+              <span>模拟考</span>
+            </button>
+            <button class="nav-item" data-route="mistakes" onclick="App.navigate('mistakes')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span>错题本</span>
+            </button>
+            <button class="nav-item" data-route="progress" onclick="App.navigate('progress')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              <span>进度</span>
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div class="sidebar-section sidebar-section-tolci">
-        <span class="sidebar-section-title">TOLC-I 工程入学</span>
-        <button class="nav-item" data-route="tolci-home" onclick="App.navigate('tolci-home')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
-          <span>TOLC 学科</span>
+      <div class="sidebar-folder sidebar-folder-tolci" data-folder="tolci">
+        <button class="sidebar-folder-head" onclick="App.toggleFolder('tolci')" aria-expanded="false" aria-controls="sidebarFolderTolci">
+          <span class="folder-dot"></span>
+          <span class="folder-name">TOLC-I 工程入学</span>
+          <svg class="folder-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
         </button>
-        <button class="nav-item" data-route="tolci-tasks" onclick="App.navigate('tolci-tasks')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span>每日任务</span>
-        </button>
-        <button class="nav-item" data-route="tolci-mockexam" onclick="App.navigate('tolci-mockexam')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
-          <span>全真模考</span>
-        </button>
-        <button class="nav-item" data-route="tolci-mistakes" onclick="App.navigate('tolci-mistakes')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          <span>错题本</span>
-        </button>
-        <button class="nav-item" data-route="tolci-progress" onclick="App.navigate('tolci-progress')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-          <span>进度</span>
-        </button>
-        <button class="nav-item" data-route="tolci-vocab" onclick="App.navigate('tolci-vocab')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span>学术词汇本</span>
-        </button>
+        <div class="sidebar-folder-body" id="sidebarFolderTolci">
+          <div class="sidebar-folder-inner">
+            <button class="nav-item" data-route="tolci-home" onclick="App.navigate('tolci-home')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+              <span>TOLC 学科</span>
+            </button>
+            <button class="nav-item" data-route="tolci-tasks" onclick="App.navigate('tolci-tasks')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>每日任务</span>
+            </button>
+            <button class="nav-item" data-route="tolci-mockexam" onclick="App.navigate('tolci-mockexam')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+              <span>全真模考</span>
+            </button>
+            <button class="nav-item" data-route="tolci-mistakes" onclick="App.navigate('tolci-mistakes')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span>错题本</span>
+            </button>
+            <button class="nav-item" data-route="tolci-progress" onclick="App.navigate('tolci-progress')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              <span>进度</span>
+            </button>
+            <button class="nav-item" data-route="tolci-vocab" onclick="App.navigate('tolci-vocab')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>学术词汇本</span>
+            </button>
+          </div>
+        </div>
       </div>
 
     </nav>

@@ -242,11 +242,11 @@ body.sidebar-open .sidebar-overlay { opacity: 1; pointer-events: auto; }
   .menu-btn { display: inline-flex; }
 }
 
-/* ===== 侧边栏分节：B2 与 TOLC-I 各自成组 ===== */
+/* ===== 侧边栏目录：B2 与 TOLC-I 各是一个可折叠文件夹 ===== */
 /* 注意：polish.css:46 起的通用 .nav-item 规则没有 .sidebar 限定，
    会带上 margin/padding/min-width，所以这里的样式必须用 .sidebar-nav .xxx 提权 */
 .sidebar-nav { overflow-y: auto; overflow-x: hidden; padding-right: 2px; }
-/* 侧边栏现在有 12 个入口（B2 五个 + TOLC 六个 + 总览），紧凑一点整屏放得下 */
+/* 侧边栏 12 个入口收进两个目录，紧凑一点整屏放得下 */
 .sidebar-nav .nav-item,
 .sidebar-footer .nav-item { padding: 10px 12px; font-size: 14px; gap: 10px; }
 .sidebar-nav .nav-item svg,
@@ -254,36 +254,58 @@ body.sidebar-open .sidebar-overlay { opacity: 1; pointer-events: auto; }
 .sidebar-nav::-webkit-scrollbar { width: 6px; }
 .sidebar-nav::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
 
-.sidebar-nav .sidebar-section {
+.sidebar-nav .sidebar-folder { display: flex; flex-direction: column; }
+.sidebar-nav .sidebar-folder + .sidebar-folder { margin-top: 2px; }
+
+/* 文件夹标题行：整行可点，右侧箭头指示展开状态 */
+.sidebar-nav .sidebar-folder-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 12px;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  transition: background var(--transition-base), color var(--transition-base);
+}
+.sidebar-nav .sidebar-folder-head:hover { background: rgba(160, 82, 45, 0.06); color: var(--color-primary); }
+.sidebar-nav .sidebar-folder.is-open > .sidebar-folder-head { color: var(--color-primary); }
+
+/* 两条备考线各一个色标：B2 暖棕、TOLC-I 冷蓝灰 */
+.sidebar-nav .folder-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.sidebar-nav .sidebar-folder-b2 .folder-dot { background: #A0522D; }
+.sidebar-nav .sidebar-folder-tolci .folder-dot { background: #3E4A5C; }
+html[data-theme="dark"] .sidebar-nav .sidebar-folder-b2 .folder-dot { background: #D08A57; }
+html[data-theme="dark"] .sidebar-nav .sidebar-folder-tolci .folder-dot { background: #8FA3BA; }
+
+.sidebar-nav .folder-name { flex: 1; min-width: 0; text-align: left; }
+.sidebar-nav .folder-chevron {
+  width: 14px; height: 14px;
+  flex-shrink: 0;
+  opacity: 0.55;
+  transition: transform var(--transition-base), opacity var(--transition-base);
+}
+.sidebar-nav .sidebar-folder.is-open .folder-chevron { transform: rotate(90deg); opacity: 0.9; }
+
+/* 展开/收起：grid-template-rows 0fr↔1fr，高度随内容自适应且能过渡 */
+.sidebar-nav .sidebar-folder-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--transition-base);
+}
+.sidebar-nav .sidebar-folder.is-open > .sidebar-folder-body { grid-template-rows: 1fr; }
+.sidebar-nav .sidebar-folder-inner {
+  overflow: hidden;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border-light);
+  padding-left: 10px;
 }
-.sidebar-nav .sidebar-section-title {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
-  padding: 2px 14px 4px;
-  text-transform: none;
-}
-/* 两条备考线各给一个色标：B2 暖棕、TOLC-I 冷蓝灰 */
-.sidebar-nav .sidebar-section-b2 .sidebar-section-title::before,
-.sidebar-nav .sidebar-section-tolci .sidebar-section-title::before {
-  content: "";
-  display: inline-block;
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  margin-right: 6px;
-  vertical-align: 1px;
-}
-.sidebar-nav .sidebar-section-b2 .sidebar-section-title::before { background: #A0522D; }
-.sidebar-nav .sidebar-section-tolci .sidebar-section-title::before { background: #3E4A5C; }
-html[data-theme="dark"] .sidebar-nav .sidebar-section-b2 .sidebar-section-title::before { background: #D08A57; }
-html[data-theme="dark"] .sidebar-nav .sidebar-section-tolci .sidebar-section-title::before { background: #8FA3BA; }
 
 /* ===== 首页：备考方向入口 ===== */
 .home-section-title {

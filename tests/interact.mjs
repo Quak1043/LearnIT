@@ -224,6 +224,39 @@ await check('设置页：六开关与清空按钮渲染', async () => {
   if (!/每日任务|深色/.test(txt)) throw new Error('设置页内容缺失');
 });
 
+// 9 侧边栏折叠目录：B2 / TOLC-I 两个文件夹
+await check('侧边栏目录：点标题能展开收起', async () => {
+  window.App.navigate('home', false, false); await wait(200);
+  const b2 = document.querySelector('.sidebar-folder-b2');
+  const tolci = document.querySelector('.sidebar-folder-tolci');
+  if (!b2 || !tolci) throw new Error('侧边栏没有两个目录块');
+  // 先强制收起，验证默认态
+  window.App.toggleFolder('b2'); window.App.toggleFolder('tolci');
+  if (document.querySelector('.sidebar-folder-b2.is-open')) throw new Error('收起后又展开');
+  window.App.toggleFolder('b2'); await wait(200);
+  const head = b2.querySelector('.sidebar-folder-head');
+  if (!b2.classList.contains('is-open')) throw new Error('点 B2 没展开');
+  if (head.getAttribute('aria-expanded') !== 'true') throw new Error('aria-expanded 没同步');
+  const items = b2.querySelectorAll('.nav-item');
+  if (items.length !== 5) throw new Error('B2 目录子项 ' + items.length + ' 个，应为 5');
+});
+
+// 10 进 B2 页面时该目录自动展开
+await check('侧边栏目录：进页面自动展开所属目录', async () => {
+  // 显式置为全收起，不依赖上一条用例留下的状态
+  window.localStorage.setItem('sidebarFolders', JSON.stringify({ b2: false, tolci: false }));
+  window.App._applyFolders({ b2: false, tolci: false });
+  if (document.querySelector('.sidebar-folder-b2.is-open')) throw new Error('前置收起失败');
+  if (document.querySelector('.sidebar-folder-tolci.is-open')) throw new Error('前置收起失败(tolci)');
+  window.App.navigate('mistakes', false, false); await wait(300);
+  if (!document.querySelector('.sidebar-folder-b2.is-open')) throw new Error('进 mistakes 后 B2 目录没自动展开');
+  if (document.querySelector('.sidebar-folder-tolci.is-open')) throw new Error('TOLC 目录不该跟着展开');
+  window.App.navigate('tolci-vocab', false, false); await wait(300);
+  if (!document.querySelector('.sidebar-folder-tolci.is-open')) throw new Error('进 tolci-vocab 后 TOLC 目录没展开');
+  const active = document.querySelector('.nav-item.active');
+  if (!active || active.dataset.route !== 'tolci-vocab') throw new Error('当前项没高亮');
+});
+
 console.log('=== 交互冒烟 ' + results.length + ' 项 ===');
 for (const [s, n, d] of results) console.log(' ' + s.padEnd(4) + ' ' + n + (d ? ' :: ' + d : ''));
 console.log('Chart 创建 ' + chartCreates + ' 次, 重复 ' + chartDuplicates + ' 次, 同时存活峰值 ' + maxLive);

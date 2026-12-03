@@ -8,6 +8,7 @@ const App = {
   _pageModules: {},
   _pageTitle: "LearnIT",
   _initialized: false,
+  _folders: ["b2", "tolci"],
 
   // 路由标题表。放到对象上是为了首页「继续上次」能读到，不用再维护第二份。
   _titles: {
@@ -81,6 +82,9 @@ const App = {
 
     // 每日提醒 / 闪卡提醒（需要用户授权通知权限）
     Utils.checkReminders();
+
+    // 侧边栏目录：先按上次的展开状态铺好，navigate 里再按当前页面补展开
+    this._applyFolders(this._folderState());
 
     // 解析 URL hash
     const hash = window.location.hash.slice(1) || "home";
@@ -196,6 +200,15 @@ const App = {
     if (!TOP_LEVEL.includes(route) && !transient && !noResume) {
       Utils.lsSet("lastRoute", { route, title: this._titles[route] || route, at: Date.now() });
     }
+
+    // 当前页面属于哪个目录就展开哪个，否则进了页面看不见自己在哪个分组里
+    const folder = this._folderOf(route);
+    if (folder && !this._folderState()[folder]) {
+      const state = this._folderState();
+      state[folder] = true;
+      Utils.lsSet("sidebarFolders", state);
+    }
+    if (folder) this._applyFolders(this._folderState());
 
     // 渲染页面
     this.renderPage(route);
@@ -430,6 +443,41 @@ const App = {
     }
     Utils.lsSet("currentUser", null);
     window.location.href = "index.html";
+  },
+
+  // ===== 侧边栏折叠目录 =====
+  // B2 意大利语 / TOLC-I 工程入学是两个并列的备考线目录，默认收起，
+  // 点标题展开；展开状态存 localStorage，下次打开保持一致。
+  _folderOf(route) {
+    if (!route) return null;
+    if (route.startsWith("tolci")) return "tolci";
+    if (["home", "profile", "settings"].includes(route)) return null;
+    return "b2";
+  },
+
+  _folderState() {
+    const saved = Utils.lsGet("sidebarFolders") || {};
+    const state = {};
+    this._folders.forEach(name => { state[name] = !!saved[name]; });
+    return state;
+  },
+
+  _applyFolders(state) {
+    this._folders.forEach(name => {
+      const box = document.querySelector(".sidebar-folder-" + name);
+      if (!box) return;
+      const open = !!state[name];
+      box.classList.toggle("is-open", open);
+      const head = box.querySelector(".sidebar-folder-head");
+      if (head) head.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  },
+
+  toggleFolder(name) {
+    const state = this._folderState();
+    state[name] = !state[name];
+    Utils.lsSet("sidebarFolders", state);
+    this._applyFolders(state);
   },
 
   // 切换侧边栏（移动端抽屉）
