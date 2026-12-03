@@ -25,6 +25,9 @@
   <link rel="stylesheet" href="css/animations.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/polish.css">
+
+  <!-- 主题：要在首屏绘制前跑，避免先闪一下浅色 -->
+  <script src="js/utils/theme.js"></script>
 </head>
 <body>
 
@@ -39,6 +42,7 @@
     </button>
     <h1 id="pageTitle">LearnIT</h1>
     <div class="header-right">
+      <button class="theme-btn" id="themeBtn" onclick="Theme.toggle()" title="切换深色模式" aria-label="切换深色模式">🌙</button>
       <button class="header-back-btn" onclick="App.navigate('settings')" title="设置">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
@@ -153,6 +157,7 @@
   <script src="js/tolci/tolci-mockexam.js"></script>
   <script src="js/tolci/tolci-vocab.js"></script>
   <script src="js/tolci/tolci-progress.js"></script>
+  <script src="js/tolci/tolci-mistakes.js"></script>
   <script src="js/tolci/tolci-tasks.js"></script>
   <script src="js/tolci/tolci-context-menu.js"></script>
 

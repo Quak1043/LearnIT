@@ -141,13 +141,21 @@ const FlashcardsModule = {
         <div class="flashcard anim-fade-in-up" id="flashcard" onclick="FlashcardsModule.flipCard()">
           <div class="flashcard-inner" id="flashcardInner">
             <div class="flashcard-front">
-              <div class="flashcard-word">${Utils.escapeHtml(card.word)}</div>
+              <div class="flashcard-word" style="display:flex;align-items:center;justify-content:center;gap:10px">
+                <span>${Utils.escapeHtml(card.word)}</span>
+                <!-- 发音按钮：必须 stopPropagation，否则冒泡到卡片的 flipCard 会把卡翻过去 -->
+                <button onclick="event.stopPropagation();FlashcardsModule.speakWord()" title="朗读单词"
+                  style="background:rgba(255,255,255,0.25);border:none;border-radius:50%;width:36px;height:36px;font-size:16px;line-height:1;cursor:pointer;color:inherit;flex:none">🔊</button>
+              </div>
               ${card.phonetic ? `<div class="flashcard-phonetic">/${card.phonetic}/</div>` : ""}
               <div class="flashcard-hint">点击翻转查看释义</div>
             </div>
             <div class="flashcard-back">
               <div class="flashcard-translation">${Utils.escapeHtml(card.translation)}</div>
-              ${card.example ? `<div class="flashcard-example">"${Utils.escapeHtml(card.example)}"</div>` : ""}
+              ${card.example ? `<div class="flashcard-example" style="display:flex;align-items:center;justify-content:center;gap:8px">"${Utils.escapeHtml(card.example)}"
+                <button onclick="event.stopPropagation();FlashcardsModule.speakExample()" title="朗读例句"
+                  style="background:var(--bg-input);border:none;border-radius:50%;width:28px;height:28px;font-size:13px;line-height:1;cursor:pointer;flex:none">🔊</button>
+              </div>` : ""}
               ${card.exampleTranslation ? `<p style="font-size:13px;color:var(--text-muted);margin-top:8px">${Utils.escapeHtml(card.exampleTranslation)}</p>` : ""}
               <div class="flashcard-hint">选择评分</div>
             </div>
@@ -162,6 +170,20 @@ const FlashcardsModule = {
         </div>
       </div>
     `;
+  },
+
+  // 朗读当前卡片的单词（听发音，不翻卡）
+  speakWord() {
+    const card = this._currentCards[this._currentIndex];
+    if (!card || !card.word) return;
+    if (!Utils.speak(card.word, "it-IT")) Utils.toast("浏览器不支持语音合成", "error");
+  },
+
+  // 朗读背面例句整句
+  speakExample() {
+    const card = this._currentCards[this._currentIndex];
+    if (!card || !card.example) return;
+    if (!Utils.speak(card.example, "it-IT")) Utils.toast("浏览器不支持语音合成", "error");
   },
 
   flipCard() {

@@ -2,17 +2,21 @@
  * TOLC-I 子首页模块
  * TOLC-I (Test Online CISI - Ingegneria) 工程入学考试
  * ============================================
- * 渲染 TOLC-I 专属首页，包含 8 张功能卡片和统计摘要
+ * 渲染 TOLC-I 专属首页，包含 9 张功能卡片和统计摘要
  * 深蓝灰辅助色 #3E4A5C
  * ============================================ */
 
 const TolciHomeModule = {
   // TOLC-I 辅助色
-  TOLCI_COLOR: "#3E4A5C",
+  // 深色主题下 #3E4A5C 这个深蓝灰会糊进背景里，标题和统计数字基本看不见。
+  // 做成 getter 而不是写死常量：内联 style 和 Chart.js 的 color 都直接读它。
+  get TOLCI_COLOR() {
+    return (window.Theme && window.Theme.resolved() === "dark") ? "#8FA3BA" : "#3E4A5C";
+  },
   TOLCI_COLOR_DARK: "#2D3540",
   TOLCI_COLOR_LIGHT: "#5A6878",
 
-  // 8 张功能卡片配置（角标按题库数据实时生成，避免写死数字与真实题量脱节）
+  // 9 张功能卡片配置（角标按题库数据实时生成，避免写死数字与真实题量脱节）
   get _cards() {
     const n = (d) => (d && Array.isArray(d.questions) ? d.questions.length : 0);
     const t = (d) => (d && Array.isArray(d.topics) ? d.topics.length : 0);
@@ -28,7 +32,10 @@ const TolciHomeModule = {
       { icon: "📖", title: "阅读理解专项", desc: "文学、科技、社会、史学多主题阅读训练", route: "tolci-practice-reading", subject: "reading", meta: `${R && R.passages ? R.passages.length : 0} 篇 · ${readingQs} 题` },
       { icon: "⏱️", title: "全真模拟考", desc: "50 题 · 115 分钟 · 与真实考试同构", route: "tolci-mockexam", subject: null, meta: "全真模考" },
       { icon: "📚", title: "学术词汇本", desc: "TOLC-I 学术术语，意中对照，闪卡同步", route: "tolci-vocab", subject: null, meta: `${vocabN} 个词条` },
-      { icon: "📋", title: "每日任务", desc: "每日学习计划，番茄钟计时，习惯养成", route: "tolci-tasks", subject: null, meta: "每日打卡" }
+      { icon: "📋", title: "每日任务", desc: "每日学习计划，番茄钟计时，习惯养成", route: "tolci-tasks", subject: null, meta: "每日打卡" },
+      // 错题本：读取的是 tolciMistakes store（专项练习 + 全真模考的错题都在里面），
+      // 这个 store 一直在写但此前没有任何读取入口，所以这张卡是唯一的查看通道
+      { icon: "❌", title: "错题本", desc: "查看并重做 TOLC 错题", route: "tolci-mistakes", subject: null, meta: "错题回顾" }
     ];
   },
 

@@ -100,12 +100,30 @@ const SettingsModule = {
                 <option value="1">快</option>
               </select>
             </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0">
+              <div>
+                <div style="font-weight:500">考试日期</div>
+                <div style="font-size:13px;color:var(--text-muted)">首页显示倒计时</div>
+              </div>
+              <input type="date" id="examDate" style="padding:8px;border-radius:6px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-primary)" onchange="SettingsModule.saveSetting('examDate', this.value)">
+            </div>
           </div>
         </div>
 
         <div class="card anim-fade-in-up delay-5" style="margin-bottom:16px">
           <div class="card-body">
             <h4 style="margin-bottom:16px">📱 辅助功能</h4>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border-color)">
+              <div>
+                <div style="font-weight:500">主题</div>
+                <div style="font-size:13px;color:var(--text-muted)">浅色 / 深色 / 跟随系统</div>
+              </div>
+              <select id="themeMode" style="padding:8px;border-radius:6px;border:1px solid var(--border-color)" onchange="SettingsModule.saveTheme(this.value)">
+                <option value="light">浅色</option>
+                <option value="dark">深色</option>
+                <option value="auto">跟随系统</option>
+              </select>
+            </div>
             <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border-color)">
               <div>
                 <div style="font-weight:500">悬浮翻译</div>
@@ -135,6 +153,7 @@ const SettingsModule = {
             <div style="display:flex;gap:12px;flex-wrap:wrap">
               <button class="btn btn-secondary" onclick="SettingsModule.exportData()">导出数据</button>
               <button class="btn btn-secondary" onclick="SettingsModule.importData()">导入数据</button>
+              <button class="btn btn-secondary" onclick="SettingsModule.clearCache()">清除离线缓存</button>
               <button class="btn btn-secondary" style="color:var(--color-error);border-color:var(--color-error)" onclick="SettingsModule.clearData()">清除所有数据</button>
             </div>
           </div>
@@ -179,6 +198,12 @@ const SettingsModule = {
       this.saveSetting("fontSize", settings.fontSize); // 恢复到全局样式
     }
     if (settings.ttsSpeed) document.getElementById("ttsSpeed").value = settings.ttsSpeed;
+
+    const themeSelect = document.getElementById("themeMode");
+    if (themeSelect && window.Theme) themeSelect.value = window.Theme.mode();
+
+    const examDateInput = document.getElementById("examDate");
+    if (examDateInput && settings.examDate) examDateInput.value = settings.examDate;
   },
 
   saveApiKey() {
@@ -281,6 +306,29 @@ const SettingsModule = {
       document.documentElement.style.setProperty("--fs-base", px + "px");
       document.documentElement.style.setProperty("--fs-md", (px + 2) + "px");
       document.documentElement.style.setProperty("--fs-lg", (px + 6) + "px");
+    }
+  },
+
+  saveTheme(mode) {
+    if (!window.Theme) return;
+    window.Theme.set(mode);
+    window.Utils.toast("主题已切换", "success");
+  },
+
+  async clearCache() {
+    // 只清 Service Worker 的离线缓存，不动 IndexedDB 里的学习数据
+    let removed = 0;
+    if (window.caches && window.caches.keys) {
+      const keys = await window.caches.keys();
+      for (const key of keys) {
+        if (await window.caches.delete(key)) removed++;
+      }
+    }
+    if (removed) {
+      window.Utils.toast("已清除 " + removed + " 个离线缓存，正在刷新", "success");
+      setTimeout(() => window.location.reload(), 800);
+    } else {
+      window.Utils.toast("没有可清除的离线缓存", "info");
     }
   },
 

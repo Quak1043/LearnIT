@@ -27,6 +27,9 @@ const QuizEngine = {
     this._currentIndex = 0;
     this._correctCount = 0;
     this._answers = [];
+    // 每道题是否已作答：键盘 ←→ 回到旧题时不允许重复作答，否则正确数会虚高
+    this._answeredIndexes = [];
+    this._answeredInfo = {};
     this._options = options;
     this._startTime = Date.now();
     this._questionStartTime = Date.now();
@@ -34,6 +37,83 @@ const QuizEngine = {
     if (this._explainTimer) { clearTimeout(this._explainTimer); this._explainTimer = null; }
 
     this.renderQuestion();
+
+    // 键盘快捷键：每次重新开始都先解绑旧的，避免叠一堆监听
+    this._bindKeys();
+  },
+
+  // ===== 键盘快捷键（只在刷题页生效） =====
+  _keyHandler: null,
+
+  _bindKeys() {
+    this._unbindKeys();
+    this._keyHandler = (e) => this._onKeyDown(e);
+    document.addEventListener("keydown", this._keyHandler);
+  },
+
+  _unbindKeys() {
+    if (this._keyHandler) {
+      document.removeEventListener("keydown", this._keyHandler);
+      this._keyHandler = null;
+    }
+  },
+
+  _onKeyDown(e) {
+    const container = this._container;
+    // 容器没了 / 已经切页 / 已经答完退出 → 顺手解绑，别污染别的页面
+    const main = typeof document !== "undefined" ? document.getElementById("mainContent") : null;
+    if (!container || !container.isConnected || !container.querySelector("#quizCard") ||
+        !main || !main.contains(container)) {
+      this._unbindKeys();
+      return;
+    }
+
+    const q = this._questions ? this._questions[this._currentIndex] : null;
+    if (!q) return;
+
+    const target = e.target;
+    const tag = target && target.tagName ? String(target.tagName).toUpperCase() : "";
+    // 输入框里打字时不劫持按键。Enter 由 #fillInput 上原有的 keypress 监听处理，
+    // 这里再拦一次会一次提交算两遍。
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+    const answered = !!(this._answeredIndexes && this._answeredIndexes[this._currentIndex]);
+
+    // Enter：提交填空/简答/匹配
+    if (e.key === "Enter") {
+      const btn = container.querySelector("#submitFillBtn");
+      if (btn && !btn.disabled) {
+        e.preventDefault();
+        btn.click();
+      }
+      return;
+    }
+
+    // ← →：上一题 / 下一题（只有解释和"下一题"已出现时才生效）
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      if (!answered) return;
+      e.preventDefault();
+      if (e.key === "ArrowLeft") {
+        if (this._currentIndex > 0) {
+          this._currentIndex--;
+          this.renderQuestion();
+        }
+      } else if (this._currentIndex < this._questions.length - 1) {
+        this.nextQuestion();
+      }
+      return;
+    }
+
+    // 数字键 1-5：选选项（按实际选项数截断，truefalse 只有 1/2）
+    if (/^[1-5]$/.test(e.key)) {
+      if (answered) return;
+      if (q.type === "fill" || q.type === "short" || q.type === "match") return;
+      const total = q.type === "truefalse" ? 2 : (Array.isArray(q.options) ? q.options.length : 0);
+      const idx = parseInt(e.key, 10) - 1;
+      if (idx < 0 || idx >= total) return;
+      e.preventDefault();
+      this.handleChoice(q, idx);
+    }
   },
 
   renderQuestion() {
@@ -61,6 +141,10 @@ const QuizEngine = {
               ${Utils.escapeHtml(q.question).replace(/\n/g, '<br>')}
             </div>
             ${this.renderOptions(q)}
+            <!-- 键盘快捷键提示 -->
+            <div style="margin-top:16px;font-size:12px;color:var(--text-muted);text-align:center">
+              快捷键：1-5 选项 · Enter 提交 · ←→ 切题
+            </div>
           </div>
 
           <!-- 解释区域（答题后显示） -->
@@ -83,6 +167,27 @@ const QuizEngine = {
       this._container.querySelectorAll(".quiz-option").forEach((opt, i) => {
         opt.addEventListener("click", () => this.handleChoice(q, i));
       });
+    }
+
+    // 键盘 ← 回到做过的题：选项状态、解释区和"下一题"按钮要一起补回来，否则用户会卡住
+    if (this._answeredIndexes && this._answeredIndexes[this._currentIndex] && this._answeredInfo) {
+      const info = this._answeredInfo[this._currentIndex];
+      if (info) {
+        if (q.type !== "fill" && q.type !== "short" && q.type !== "match") {
+          const opts = this._container.querySelectorAll(".quiz-option");
+          opts.forEach(o => o.classList.add("disabled"));
+          if (opts[info.selectedIndex]) opts[info.selectedIndex].classList.add(info.isCorrect ? "correct" : "incorrect");
+          if (!info.isCorrect && opts[info.correctIndex]) opts[info.correctIndex].classList.add("correct");
+          const c = this._container.querySelector("#quizCard");
+          if (c) c.classList.add(info.isCorrect ? "anim-correct" : "anim-error");
+        } else {
+          const inp = this._container.querySelector("#fillInput");
+          if (inp) inp.disabled = true;
+          const sb = this._container.querySelector("#submitFillBtn");
+          if (sb) sb.disabled = true;
+        }
+        this.showExplanation(q, info.isCorrect, info.correctIndex, info.selectedIndex);
+      }
     }
 
     this._questionStartTime = Date.now();
@@ -160,6 +265,10 @@ const QuizEngine = {
   },
 
   handleChoice(q, selectedIndex) {
+    // 同一道题只能作答一次（键盘 ←→ 回到旧题、或者手滑连点两次，都不能重复计分）
+    if (this._answeredIndexes && this._answeredIndexes[this._currentIndex]) return;
+    if (this._answeredIndexes) this._answeredIndexes[this._currentIndex] = true;
+
     const options = this._container.querySelectorAll(".quiz-option");
     options.forEach(o => o.classList.add("disabled"));
 
@@ -169,6 +278,13 @@ const QuizEngine = {
       correctIndex = (typeof correctIndex === "boolean") ? (correctIndex ? 0 : 1) : correctIndex;
     }
     const isCorrect = selectedIndex === correctIndex;
+
+    // 记下作答结果：键盘 ← 回到这道题时要能还原选项状态和解释
+    if (this._answeredInfo) this._answeredInfo[this._currentIndex] = {
+      isCorrect: isCorrect,
+      correctIndex: correctIndex,
+      selectedIndex: selectedIndex
+    };
 
     options[selectedIndex].classList.add(isCorrect ? "correct" : "incorrect");
     if (!isCorrect) {
@@ -208,7 +324,13 @@ const QuizEngine = {
         question: q.question,
         userAnswer: label(selectedIndex),
         correctAnswer: label(correctIndex),
-        explanation: q.explanation || ""
+        explanation: q.explanation || "",
+        // 原始题目信息：错题本「重做这道」靠它还原成 quiz-engine 能吃的题目对象
+        questionId: q.id,
+        options: q.options || null,
+        correct: correctIndex,
+        type: q.type,
+        passageId: q.passageId || this._options.passageId || null
       });
     }
 
@@ -223,6 +345,7 @@ const QuizEngine = {
   },
 
   handleAnswer(q) {
+    if (this._answeredIndexes && this._answeredIndexes[this._currentIndex]) return;
     const input = this._container.querySelector("#fillInput");
     const userAnswer = input ? input.value.trim() : "";
     let isCorrect = false;
@@ -261,6 +384,15 @@ const QuizEngine = {
       return; // handled by handleChoice
     }
 
+    // 记下"已作答"：键盘连按 Enter / 重复点提交都不能算两遍；键盘 ← 回看也要靠它还原解释区
+    if (this._answeredIndexes) this._answeredIndexes[this._currentIndex] = true;
+    if (this._answeredInfo) this._answeredInfo[this._currentIndex] = {
+      isCorrect: isCorrect,
+      correctIndex: expectedAnswer,
+      selectedIndex: userAnswer,
+      isText: true
+    };
+
     if (input) {
       input.disabled = true;
       input.classList.add(isCorrect ? "correct" : "incorrect");
@@ -291,7 +423,13 @@ const QuizEngine = {
         question: q.question,
         userAnswer: userAnswer,
         correctAnswer: expectedAnswer,
-        explanation: q.explanation || ""
+        explanation: q.explanation || "",
+        // 同上：填空/简答/匹配题也把原始题目信息存下来
+        questionId: q.id,
+        options: q.options || null,
+        correct: q.correct !== undefined ? q.correct : (q.answer !== undefined ? q.answer : expectedAnswer),
+        type: q.type,
+        passageId: q.passageId || this._options.passageId || null
       });
     } else {
       this._correctCount++;
@@ -354,6 +492,8 @@ const QuizEngine = {
   },
 
   complete() {
+    // 结算页没有题目控件了，键盘监听必须立刻摘掉，否则残留在别的页面上
+    this._unbindKeys();
     const total = this._questions.length;
     const correct = this._correctCount;
     const accuracy = Math.round((correct / total) * 100);

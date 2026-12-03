@@ -13,7 +13,11 @@
  * ============================================ */
 
 const TolciProgressModule = {
-  TOLCI_COLOR: "#3E4A5C",
+  // 深色主题下 #3E4A5C 这个深蓝灰会糊进背景里，标题和统计数字基本看不见。
+  // 做成 getter 而不是写死常量：内联 style 和 Chart.js 的 color 都直接读它。
+  get TOLCI_COLOR() {
+    return (window.Theme && window.Theme.resolved() === "dark") ? "#8FA3BA" : "#3E4A5C";
+  },
 
   // 学科配置
   _subjects: [

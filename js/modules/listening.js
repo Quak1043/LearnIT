@@ -41,9 +41,33 @@ const ListeningModule = {
     });
   },
 
+  // "本次练习已播放"的持久化键：刷新页面不该白送一次重播机会，
+  // 但又不能永远锁死，所以用 sessionStorage（关掉浏览器就重来）
+  _playedKey(passage) {
+    return "listening_played_" + (passage && passage.id ? passage.id : "unknown");
+  },
+
+  _isPlayed(passage) {
+    try {
+      return sessionStorage.getItem(this._playedKey(passage)) === "1";
+    } catch (e) {
+      return false;
+    }
+  },
+
+  _setPlayed(passage, played) {
+    try {
+      if (played) sessionStorage.setItem(this._playedKey(passage), "1");
+      else sessionStorage.removeItem(this._playedKey(passage));
+    } catch (e) {
+      // 隐私模式下 sessionStorage 可能不可用，退化成只在内存里记
+    }
+  },
+
   startPassage(passage) {
     this._currentPassage = passage;
-    this._hasPlayed = false;
+    // 从 sessionStorage 恢复"已播放"，F5 刷新不再重置
+    this._hasPlayed = this._isPlayed(passage);
     const main = document.getElementById("mainContent");
     main.innerHTML = `
       <div class="container-narrow">
@@ -56,10 +80,10 @@ const ListeningModule = {
         <div class="audio-player anim-fade-in-up delay-1" style="margin-bottom:24px">
           <div class="audio-player-header">
             <span class="audio-title">🎧 听力音频</span>
-            <span class="badge badge-warning" id="playCount">未播放</span>
+            <span class="badge ${this._hasPlayed ? "badge-success" : "badge-warning"}" id="playCount">${this._hasPlayed ? "已播放" : "未播放"}</span>
           </div>
           <div class="audio-controls" style="margin-top:16px">
-            <button class="audio-play-btn" id="playBtn" onclick="ListeningModule.playAudio()">
+            <button class="audio-play-btn" id="playBtn" onclick="ListeningModule.playAudio()" ${this._hasPlayed ? "disabled" : ""}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
             </button>
             <div class="audio-progress-wrap">
@@ -69,7 +93,7 @@ const ListeningModule = {
               </div>
             </div>
           </div>
-          <p style="font-size:var(--fs-xs);color:var(--text-muted);margin-top:12px;text-align:center">⚠️ 音频只播放一遍，请仔细听</p>
+          <p id="playHint" style="font-size:var(--fs-xs);color:var(--text-muted);margin-top:12px;text-align:center">${this._hasPlayed ? "⏱ 本次练习已播放过，做完题目后可以在结果页重听" : "⚠️ 音频只播放一遍，请仔细听"}</p>
         </div>
 
         <div id="listeningQuestions" style="display:none" class="anim-fade-in-up delay-2">
@@ -85,7 +109,7 @@ const ListeningModule = {
 
     // 页面上写着"只播放一遍"，原来 onend 又把按钮解禁了，等于无限重播；这里真的执行一次限制
     if (this._hasPlayed) {
-      Utils.toast("本段音频只播放一遍，请重新进入这篇练习", "warning");
+      Utils.toast("本段音频只播放一遍，做完题目后可以在结果页点「再听一遍」", "warning");
       return;
     }
 
@@ -126,11 +150,17 @@ const ListeningModule = {
         if (timeEl) timeEl.textContent = Utils.formatTime(Math.round(totalTime));
 
         this._hasPlayed = true;
+        // 落 sessionStorage：刷新页面后仍然算"本次练习已播过"
+        this._setPlayed(passage, true);
         const badge = document.getElementById("playCount");
         if (badge) {
           badge.textContent = "已播放";
           badge.className = "badge badge-success";
         }
+        // 按钮保持禁用态（刷新后也是这个状态）
+        playBtn.disabled = true;
+        const hint = document.getElementById("playHint");
+        if (hint) hint.textContent = "⏱ 本次练习已播放过，做完题目后可以在结果页重听";
         // 保持禁用，兑现"只播放一遍"
         playBtn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
 
@@ -157,8 +187,43 @@ const ListeningModule = {
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     QuizEngine.start(main, this._currentPassage.questions, {
       module: "listening",
-      showTip: true
+      showTip: true,
+      // 答完题就算"这一次练习"结束：清掉标记，并给一个「再听一遍」的入口
+      onComplete: () => this.onQuizComplete()
     });
+  },
+
+  // 题目答完后：清掉"已播放"标记（否则这篇听力以后再也听不了），
+  // 并在结果页追加一个「再听一遍」按钮
+  onQuizComplete() {
+    const passage = this._currentPassage;
+    if (!passage) return;
+    this._setPlayed(passage, false);
+    this._hasPlayed = false;
+
+    const main = document.getElementById("mainContent");
+    if (!main) return;
+    const box = main.querySelector(".container-narrow");
+    if (!box) return;
+
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "text-align:center;margin-top:16px";
+    wrap.innerHTML = '<button class="btn btn-secondary btn-lg" onclick="ListeningModule.replayPassage()">🎧 再听一遍</button>';
+    box.appendChild(wrap);
+  },
+
+  // 重置本篇的"已播放"状态并回到播放页，可以完整重听一次
+  replayPassage() {
+    const passage = this._currentPassage;
+    if (!passage) {
+      Utils.toast("请先从列表里选择一篇听力", "warning");
+      return;
+    }
+    this._setPlayed(passage, false);
+    this._hasPlayed = false;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    this.startPassage(passage);
+    Utils.toast("已重置，可以再听一遍", "info");
   }
 };
 

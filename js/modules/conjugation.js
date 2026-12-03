@@ -138,7 +138,14 @@ const ConjugationModule = {
       question: `写出动词 ${this.currentVerb.infinitive} 在 ${this.currentPronoun} 的变位（${this.currentTense.replace(/_/g, " ")}）`,
       userAnswer: userAnswer,
       correctAnswer: this.currentVerb.tenses[this.currentTense][this.currentPronoun],
-      explanation: ""
+      explanation: "",
+      // 原始题目信息：变位题没有题库 id，用「动词+时态+人称」拼一个稳定的 id，
+      // 这样错题本的「重做这道」能把同一道变位题还原出来
+      questionId: "conj_" + this.currentVerb.infinitive + "_" + this.currentTense + "_" + this.currentPronoun,
+      options: null,
+      correct: this.currentVerb.tenses[this.currentTense][this.currentPronoun],
+      type: "fill",
+      passageId: null
     });
   }
 };

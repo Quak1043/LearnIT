@@ -202,6 +202,7 @@ const App = {
       "tolci-mockexam-take": () => TolciMockExamModule.renderExam(main),
       "tolci-vocab": () => TolciVocabModule.render(main),
       "tolci-progress": () => TolciProgressModule.render(main),
+      "tolci-mistakes": () => TolciMistakesModule.render(main),
       "tolci-tasks": () => TolciTasksModule.render(main)
     };
 
@@ -268,6 +269,7 @@ const App = {
       "tolci-mockexam-take": "TOLC-I 模考",
       "tolci-vocab": "学术词汇本",
       "tolci-progress": "TOLC-I 进度",
+      "tolci-mistakes": "TOLC-I 错题本",
       "tolci-tasks": "每日任务"
     };
     document.getElementById("pageTitle").textContent = titles[route] || "LearnIT";

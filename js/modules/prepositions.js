@@ -185,7 +185,13 @@ const PrepositionsModule = {
       question: question.question,
       userAnswer: question.options[userIndex],
       correctAnswer: question.options[question.correct],
-      explanation: question.explanation || ""
+      explanation: question.explanation || "",
+      // 原始题目信息：错题本「重做这道」靠它还原整道选择题
+      questionId: question.id || null,
+      options: question.options || null,
+      correct: question.correct,
+      type: question.type || "choice",
+      passageId: question.passageId || null
     });
   }
 };

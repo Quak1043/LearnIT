@@ -443,7 +443,14 @@ const Utils = {
       correctAnswer: mistake.correctAnswer,
       explanation: mistake.explanation || "",
       addedAt: Date.now(),
-      resolved: false
+      resolved: false,
+      // 原始题目信息：错题本"重做这道"要靠它还原题目对象。
+      // 用展开写法补可选字段，老调用方不传就是 null，不影响已有记录。
+      questionId: mistake.questionId ?? null,
+      options: mistake.options ?? null,
+      correct: mistake.correct ?? null,
+      type: mistake.type ?? null,
+      passageId: mistake.passageId ?? null
     };
 
     await window.Storage.set(window.IDB.STORES.mistakes, mistakeId, mistakeData);

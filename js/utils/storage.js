@@ -310,15 +310,26 @@ const Storage = {
   },
 
   // 监听在线状态
+  // app.js 和 auth.js 都会调一次，用 _onlineHooked 挡住，否则监听器叠两遍、toast 弹两次
   initOnlineListener() {
+    if (this._onlineHooked) return;
+    this._onlineHooked = true;
+
+    const notify = (msg, type) => {
+      if (window.Utils && window.Utils.toast) window.Utils.toast(msg, type, 3000);
+    };
+
     window.addEventListener("online", () => {
       this._online = true;
       console.log("[Storage] 网络已恢复，开始同步...");
+      notify("网络已恢复，正在同步数据", "success");
       this.syncPending();
     });
     window.addEventListener("offline", () => {
       this._online = false;
       console.log("[Storage] 网络已断开，切换为离线模式");
+      // 离线不是错误，学习照常进行，只是不往云端写
+      notify("网络已断开，学习数据先存在本机", "warning");
     });
   }
 };

@@ -13,6 +13,9 @@ const HomeModule = {
           <p class="text-muted">选择一个模块开始今天的学习</p>
         </div>
 
+        <!-- 考试倒计时（设置里填了日期才显示） -->
+        <div id="homeCountdown" class="anim-fade-in-up delay-1"></div>
+
         <!-- TOLC-I 入口大卡片 -->
         <div class="anim-fade-in-up delay-1" style="margin-bottom:24px">
           <div onclick="App.navigate('tolci-home')" style="cursor:pointer;background:linear-gradient(135deg,#3E4A5C 0%,#2D3540 100%);border-radius:20px;padding:28px;color:#FFF8F0;box-shadow:0 8px 28px rgba(62,74,92,0.3);transition:all 0.3s ease;position:relative;overflow:hidden" onmouseover="this.style.transform='translateY(-4px) scale(1.01)';this.style.boxShadow='0 12px 36px rgba(62,74,92,0.4)'" onmouseout="this.style.transform='';this.style.boxShadow='0 8px 28px rgba(62,74,92,0.3)'">
@@ -31,6 +34,8 @@ const HomeModule = {
         <div class="home-grid" id="b2Grid"></div>
       </div>
     `;
+
+    this.renderCountdown(container);
 
     // 卡片角标直接从题库数据算，避免写死数字随着题库增长变成假话
     const G = window.GrammarData, R = window.ReadingData, L = window.ListeningData, V = window.VocabularyData;
@@ -86,6 +91,49 @@ const HomeModule = {
         el.classList.remove("anim-hidden");
       });
     });
+  },
+
+  // 考试倒计时：只在设置里填了 examDate 时出现
+  renderCountdown(container) {
+    const box = container.querySelector("#homeCountdown");
+    if (!box) return;
+    const examDate = (window.Utils.setting("examDate", "") || "").trim();
+    if (!examDate) return;
+
+    // 用本地日期做差，别直接 (new Date(a) - new Date(b))/86400000：会被时区和夏令时坑掉一天
+    const today = window.Utils.dateKey();
+    const toNum = (str) => {
+      const p = str.split("-").map(Number);
+      return Date.UTC(p[0], p[1] - 1, p[2]);
+    };
+    const days = Math.round((toNum(examDate) - toNum(today)) / 86400000);
+
+    let title, sub, accent;
+    if (days > 0) {
+      title = "距离考试还有 " + days + " 天";
+      sub = examDate + " · 每天刷一套题，别停";
+      accent = "var(--color-primary)";
+    } else if (days === 0) {
+      title = "今天就是考试日";
+      sub = "In bocca al lupo!";
+      accent = "var(--color-success)";
+    } else {
+      title = "考试已过去 " + (-days) + " 天";
+      sub = "去设置里更新考试日期";
+      accent = "var(--text-muted)";
+    }
+
+    const el = document.createElement("div");
+    el.className = "card";
+    el.style.marginBottom = "16px";
+    el.style.borderLeft = "4px solid " + accent;
+    el.style.cursor = "pointer";
+    el.innerHTML = '<div class="card-body" style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px">'
+      + '<div><div style="font-weight:600;font-size:15px">📅 ' + title + '</div>'
+      + '<div style="font-size:12px;color:var(--text-muted);margin-top:2px">' + sub + '</div></div>'
+      + '<div style="font-size:20px;opacity:0.4">›</div></div>';
+    el.addEventListener("click", function () { App.navigate("settings"); });
+    box.appendChild(el);
   },
 
   // 练习汇总页

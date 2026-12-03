@@ -57,6 +57,12 @@ const MockExamModule = {
     const box = container.querySelector("#examHistory");
     if (!box) return;
 
+    // 重渲染前先销毁上一张图，否则每次进页面都留一个 Chart 实例在内存里（interact.mjs 会查这个）
+    if (this._trendChart) {
+      try { this._trendChart.destroy(); } catch (e) { /* 实例已失效，忽略 */ }
+      this._trendChart = null;
+    }
+
     let all = [];
     try {
       all = await window.IDB.getAll(window.IDB.STORES.progress);
@@ -67,11 +73,27 @@ const MockExamModule = {
       .sort((a, b) => (b.date || 0) - (a.date || 0))
       .slice(0, 10);
 
-    if (results.length === 0) return;
     if (!box.isConnected) return;
 
-    box.innerHTML = `
-      <h3 style="margin:32px 0 16px" class="anim-fade-in-up">历次成绩</h3>
+    // 列表按时间倒序（最近的在上）；趋势图按时间升序（左老右新），所以这里反一下
+    const trend = results.slice().reverse();
+    const labels = trend.map(r => this._mmdd(r.date));
+    const values = trend.map(r => Math.round(Number(r.accuracy) || 0));
+
+    let trendHtml = "";
+    if (trend.length < 2) {
+      // 一个点连不成线，画图没意义
+      trendHtml = `<div style="padding:16px 20px;font-size:13px;color:var(--text-muted)">至少完成 2 次模考后显示趋势</div>`;
+    } else if (typeof window.Chart !== "function") {
+      // 离线或 CDN 没加载成功：没有 Chart.js，直接上纯文本表格，不留一块空白 canvas
+      trendHtml = this._trendTableHtml(labels, values);
+    } else {
+      trendHtml = `<div style="height:240px;position:relative"><canvas id="b2MockTrend" height="200"></canvas></div>`;
+    }
+
+    // 没有任何记录时只留趋势卡（里面是「至少完成 2 次」提示），不出现空的「历次成绩」标题
+    const listHtml = results.length === 0 ? "" : `
+      <h3 style="margin:24px 0 16px" class="anim-fade-in-up">历次成绩</h3>
       ${results.map(r => `
         <div class="card" style="margin-bottom:12px">
           <div class="card-body" style="padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px">
@@ -84,8 +106,78 @@ const MockExamModule = {
             <div style="font-size:22px;font-weight:700;font-family:var(--font-serif);color:${r.accuracy >= 80 ? "var(--color-success)" : r.accuracy >= 60 ? "var(--color-warning)" : "var(--color-error)"}">${r.accuracy}%</div>
           </div>
         </div>
-      `).join("")}
+      `).join("")}`;
+
+    box.innerHTML = `
+      <div class="card anim-fade-in-up" style="margin:32px 0 16px">
+        <div class="card-body" style="padding:16px 20px">
+          <h3 style="margin:0 0 12px;font-size:16px">成绩趋势（最近 10 次）</h3>
+          ${trendHtml}
+        </div>
+      </div>
+      ${listHtml}
     `;
+
+    // 数据够了才真正画图；Chart 构造失败一律静默降级，不能连累上面的成绩列表
+    if (trend.length >= 2 && typeof window.Chart === "function") {
+      this._renderTrendChart(box, labels, values);
+    }
+  },
+
+  // 趋势图 x 轴只显示 MM-DD：年份挤在一起看不清，横轴本来就只放最近 10 次
+  _mmdd(ts) {
+    if (!ts) return "";
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return "";
+    return String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  },
+
+  // 没有 Chart.js（离线 / CDN 挂了）时的退化渲染：一张纯文本表格，至少还能看出涨跌
+  _trendTableHtml(labels, values) {
+    const rows = labels.map((lb, i) =>
+      '<tr><td style="padding:4px 16px 4px 0;color:var(--text-muted);font-size:13px">' +
+      Utils.escapeHtml(String(lb)) +
+      '</td><td style="padding:4px 0;font-size:13px;font-weight:600">' +
+      values[i] + "%</td></tr>"
+    ).join("");
+    return '<table style="width:100%;border-collapse:collapse"><tbody>' + rows + "</tbody></table>";
+  },
+
+  // 画折线：x 轴日期、y 轴正确率百分比。实例存进 this._trendChart，重渲染前 destroy()
+  _renderTrendChart(box, labels, values) {
+    const canvas = box.querySelector("#b2MockTrend");
+    if (!canvas) return;
+    try {
+      this._trendChart = new window.Chart(canvas, {
+        type: "line",
+        data: {
+          labels: labels,
+          datasets: [{
+            label: "正确率",
+            data: values,
+            borderColor: "#2f6f4f",
+            backgroundColor: "rgba(47, 111, 79, 0.15)",
+            fill: true,
+            tension: 0.3,
+            pointRadius: 4,
+            pointBackgroundColor: "#2f6f4f"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, max: 100, ticks: { callback: (v) => v + "%" } } }
+        }
+      });
+    } catch (e) {
+      // 画不出来就退回表格，绝不让异常冒到 renderList
+      this._trendChart = null;
+      try {
+        const wrap = canvas.parentNode;
+        if (wrap) wrap.innerHTML = this._trendTableHtml(labels, values);
+      } catch (e2) { /* 忽略 */ }
+    }
   },
 
   // 模考只出选择题，填空/简答/匹配没有选项，渲染出来无法作答
@@ -252,7 +344,14 @@ const MockExamModule = {
         question: q.question,
         userAnswer: optionTexts[selectedIndex] || "",
         correctAnswer: optionTexts[correctIndex] || "",
-        explanation: q.explanation || ""
+        explanation: q.explanation || "",
+        // 原始题目信息：错题本「重做这道」靠它还原整道题
+        questionId: q.id || null,
+        // truefalse 的 optionTexts 是我们拼的展示文本，原始题没有 options，存 null 让重做走 truefalse 分支
+        options: q.type === "truefalse" ? null : (q.options || null),
+        correct: correctIndex,
+        type: q.type,
+        passageId: q.passageId || null
       });
     }
 

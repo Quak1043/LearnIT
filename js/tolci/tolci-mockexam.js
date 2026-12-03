@@ -15,7 +15,11 @@ const TolciMockExamModule = {
   // 模考配置
   EXAM_DURATION: 115 * 60 * 1000,  // 115 分钟
   RECOMMENDED_TIME_PER_Q: 138,      // 每题建议 138 秒 (≈2.3分钟)
-  TOLCI_COLOR: "#3E4A5C",
+  // 深色主题下 #3E4A5C 这个深蓝灰会糊进背景里，标题和统计数字基本看不见。
+  // 做成 getter 而不是写死常量：内联 style 和 Chart.js 的 color 都直接读它。
+  get TOLCI_COLOR() {
+    return (window.Theme && window.Theme.resolved() === "dark") ? "#8FA3BA" : "#3E4A5C";
+  },
 
   // 抽题配置
   _questionPlan: {

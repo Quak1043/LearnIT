@@ -4,8 +4,8 @@
 // ============================================
 
 // 改版本号 = 逼老客户端重新预缓存，新增/改动的脚本才不会继续用旧的
-const CACHE_NAME = 'learnit-v5';
-const RUNTIME_CACHE = 'learnit-runtime-v5';
+const CACHE_NAME = 'learnit-v6';
+const RUNTIME_CACHE = 'learnit-runtime-v6';
 
 // 需要缓存的静态资源
 // 预缓存清单必须覆盖 app.html 真正引用的每个脚本和样式表，
@@ -27,6 +27,7 @@ const PRECACHE_URLS = [
   '/js/utils/sm2.js',
   '/js/utils/helpers.js',
   '/js/utils/adaptive.js',
+  '/js/utils/theme.js',
   '/js/data/grammar-data.js',
   '/js/data/reading-data.js',
   '/js/data/listening-data.js',
@@ -67,6 +68,7 @@ const PRECACHE_URLS = [
   '/js/tolci/tolci-progress.js',
   '/js/tolci/tolci-tasks.js',
   '/js/tolci/tolci-context-menu.js',
+  '/js/tolci/tolci-mistakes.js',
   '/js/app.js'
 ];
 

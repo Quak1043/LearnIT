@@ -22,10 +22,14 @@
   <link rel="stylesheet" href="css/animations.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/polish.css">
+
+  <!-- 主题：在首屏绘制前应用，避免闪一下浅色 -->
+  <script src="js/utils/theme.js"></script>
 </head>
 <body>
 
   <div class="auth-page">
+    <button class="theme-btn auth-theme-btn" id="themeBtn" onclick="Theme.toggle()" title="切换深色模式" aria-label="切换深色模式">🌙</button>
     <div class="auth-container">
       <!-- Logo -->
       <div class="auth-logo anim-fade-in-up">

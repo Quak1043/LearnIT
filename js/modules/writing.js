@@ -124,6 +124,7 @@ const WritingModule = {
           <div class="card-body">
             <h4 style="margin-bottom:12px">📝 写作要求</h4>
             <p style="font-family:var(--font-serif);font-style:italic;font-size:var(--fs-md);color:var(--color-primary);line-height:1.7">${prompt.prompt}</p>
+            ${prompt.minWords ? `<p style="margin-top:12px;font-size:var(--fs-sm);color:var(--text-muted)">最少 <strong style="color:var(--color-warning)">${prompt.minWords}</strong> 词（按空格切分统计）</p>` : ""}
           </div>
         </div>
 
@@ -141,10 +142,24 @@ const WritingModule = {
     `;
 
     const textarea = document.getElementById("writingText");
-    textarea.addEventListener("input", () => {
-      const words = textarea.value.trim().split(/\s+/).filter(Boolean).length;
-      document.getElementById("wordCount").textContent = `${words} 词`;
-    });
+    textarea.addEventListener("input", () => this.updateWordCount());
+    this.updateWordCount();
+  },
+
+  // 意语作文的词数 = 按空白切分的 token 数；不足 minWords 标黄，达标标绿
+  _countWords(text) {
+    return String(text || "").trim().split(/\s+/).filter(Boolean).length;
+  },
+
+  updateWordCount() {
+    const textarea = document.getElementById("writingText");
+    const el = document.getElementById("wordCount");
+    if (!textarea || !el) return;
+    const words = this._countWords(textarea.value);
+    const min = (this._currentPrompt && this._currentPrompt.minWords) || 0;
+    el.textContent = min ? `${words} / ${min} 词` : `${words} 词`;
+    el.style.color = !min ? "var(--text-muted)" : (words < min ? "var(--color-warning)" : "var(--color-success)");
+    el.style.fontWeight = min && words >= min ? "600" : "400";
   },
 
   async submitCorrection() {
@@ -153,6 +168,14 @@ const WritingModule = {
 
     if (text.length < 20) {
       Utils.toast("请输入更多内容再提交", "warning");
+      return;
+    }
+
+    // 词数不够不发给 AI：既省钱也防误提交。按钮不 disabled，用 toast 说清楚还差多少
+    const words = this._countWords(text);
+    const minWords = (this._currentPrompt && this._currentPrompt.minWords) || 0;
+    if (minWords && words < minWords) {
+      Utils.toast(`还差 ${minWords - words} 词（当前 ${words} / 最少 ${minWords}）`, "warning");
       return;
     }
 
@@ -203,6 +226,8 @@ Rispondi in formato JSON:
           title: task ? task.title : "自由写作",
           prompt: task ? task.prompt : "",
           text,
+          wordCount: words,
+          minWords: minWords || undefined,
           result,
           date: Date.now()
         });

@@ -89,3 +89,114 @@
   --gradient-cream: linear-gradient(180deg, #FFF8F0 0%, #FBF3E8 100%);
   --gradient-accent: linear-gradient(135deg, #800000 0%, #A0522D 100%);
 }
+
+/* ============================================
+   深色主题
+   只在这里重定义 theme.css 的变量 + 覆盖几处写死浅色的地方，
+   组件样式本身不用动（它们全部引用变量）。
+   由 js/utils/theme.js 在 <html> 上挂 data-theme。
+   ============================================ */
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* 背景：深棕黑，保留暖调但压暗 */
+  --bg-cream: #17120E;
+  --bg-warm: #1F1913;
+  --bg-card: #241D17;
+  --bg-card-hover: #2E251D;
+  --bg-overlay: rgba(0, 0, 0, 0.55);
+  --bg-input: #1C1611;
+
+  /* 主色：提亮一档，深色背景上才有对比 */
+  --color-primary: #D08A57;
+  --color-primary-dark: #E5A876;
+  --color-primary-light: #B87A4E;
+  --color-accent: #E08A80;
+
+  /* 文字：反相，浅色文字压深色背景 */
+  --text-primary: #F0E6DA;
+  --text-secondary: #C9B8A6;
+  --text-muted: #9A8A7B;
+  --text-light: #6E6155;
+  --text-white: #FFF8F0;
+
+  /* 功能色：深色背景下统一提亮，背景色改成低透明度 */
+  --color-success: #7FBE7C;
+  --color-success-bg: rgba(91, 140, 90, 0.16);
+  --color-error: #E37F76;
+  --color-error-bg: rgba(192, 71, 63, 0.16);
+  --color-warning: #E0B25F;
+  --color-warning-bg: rgba(212, 154, 61, 0.16);
+  --color-info: #8AA9C4;
+  --color-info-bg: rgba(91, 123, 156, 0.16);
+
+  /* 边框 */
+  --border-light: #362B22;
+  --border-medium: #4A3B2E;
+  --border-focus: #D08A57;
+
+  /* 阴影：深色下用纯黑，否则暖棕色阴影看不出来 */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.55);
+
+  /* 渐变 */
+  --gradient-cream: linear-gradient(180deg, #17120E 0%, #1F1913 100%);
+}
+
+/* 写死 rgba(255,248,240) 的地方：顶栏、底部导航、侧边栏、登录页背景 */
+html[data-theme="dark"] .app-header {
+  background: rgba(23, 18, 14, 0.95);
+}
+html[data-theme="dark"] .bottom-nav {
+  background: rgba(23, 18, 14, 0.98);
+}
+html[data-theme="dark"] .sidebar {
+  background: linear-gradient(180deg, #1F1913 0%, #17120E 100%);
+}
+html[data-theme="dark"] .auth-page {
+  background: linear-gradient(160deg, #17120E 0%, #241C15 100%);
+}
+html[data-theme="dark"] .sidebar-overlay {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+/* 顶栏/侧边栏图标是用 currentColor 描边的，跟着文字色走即可 */
+html[data-theme="dark"] .app-header h1 {
+  color: var(--text-primary);
+}
+
+/* 图片和 iframe 在深色下压一点亮度，避免刺眼 */
+html[data-theme="dark"] img:not([src*=".svg"]) {
+  filter: brightness(0.92);
+}
+
+/* 主题切换按钮 */
+.theme-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  font-size: 18px;
+  line-height: 1;
+  color: var(--color-primary);
+  background: transparent;
+  transition: background var(--transition-fast);
+}
+.theme-btn:hover {
+  background: var(--bg-card-hover);
+}
+
+/* 登录页右上角的主题按钮（登录页没有顶栏） */
+.auth-theme-btn {
+  position: fixed;
+  top: var(--space-md);
+  right: var(--space-md);
+  z-index: 20;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}

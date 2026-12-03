@@ -3,12 +3,33 @@
  * ============================================ */
 
 const SpeakingModule = {
+  // 12 个 CILS/CELI B2 口语常见话题。prompt 是给 AI 考官的具体指令：
+  // 意大利语提问 + 中文引导，写清楚该问哪 3-4 个问题，别让 AI 自由发挥成"随便聊聊"
   _topics: [
-    { id: "env", title: "L'ambiente e il cambiamento climatico", desc: "环境与气候变化" },
-    { id: "work", title: "Il mondo del lavoro", desc: "职场与工作" },
-    { id: "tech", title: "La tecnologia e la società", desc: "科技与社会" },
-    { id: "health", title: "La salute e il benessere", desc: "健康与福祉" },
-    { id: "edu", title: "L'istruzione e la formazione", desc: "教育与培训" },
+    { id: "env", title: "L'ambiente e il cambiamento climatico", desc: "环境与气候变化",
+      prompt: "Chiedi allo studente: 1) quali comportamenti quotidiani mette in atto per ridurre il proprio impatto ambientale; 2) se ritiene che le azioni individuali siano davvero efficaci o se serva soprattutto una legislazione più severa; 3) un esempio concreto di problema ambientale nella sua città o nel suo paese. Poi chiedigli di immaginare come sarà la situazione tra vent'anni." },
+    { id: "work", title: "Il mondo del lavoro", desc: "职场与工作",
+      prompt: "Chiedi allo studente: 1) che tipo di lavoro fa o vorrebbe fare e perché; 2) se preferisce lavorare in ufficio o da remoto, e quali vantaggi e svantaggi vede nello smart working; 3) come immagina il mondo del lavoro tra dieci anni (intelligenza artificiale, nuove professioni). Approfondisci con una domanda su un'esperienza personale di lavoro o tirocinio." },
+    { id: "tech", title: "La tecnologia e la società", desc: "科技与社会",
+      prompt: "Chiedi allo studente: 1) quanto tempo passa ogni giorno con lo smartphone e se lo considera un problema; 2) se la tecnologia ha migliorato o peggiorato le relazioni tra le persone, chiedendo un esempio concreto; 3) quali novità tecnologiche degli ultimi anni hanno cambiato di più la sua vita. Concludi chiedendogli se accetterebbe di vivere una settimana senza internet." },
+    { id: "health", title: "La salute e il benessere", desc: "健康与福祉",
+      prompt: "Chiedi allo studente: 1) cosa fa concretamente per mantenersi in forma (sport, alimentazione, sonno); 2) se ritiene che lo stile di vita degli italiani sia sano, e perché; 3) come gestisce lo stress nello studio o nel lavoro. Poi chiedigli un consiglio che darebbe a un amico che dorme poco e mangia male." },
+    { id: "edu", title: "L'istruzione e la formazione", desc: "教育与培训",
+      prompt: "Chiedi allo studente: 1) quale scuola o università ha frequentato e perché ha scelto quel percorso; 2) se il sistema scolastico del suo paese prepara davvero al mondo del lavoro, con un esempio; 3) che corso o competenza vorrebbe imparare adesso e come pensa di farlo. Concludi chiedendogli se studierà l'italiano anche in futuro e con quale obiettivo." },
+    { id: "viaggi", title: "I viaggi e le vacanze", desc: "旅行与度假",
+      prompt: "Chiedi allo studente: 1) qual è il viaggio più bello che ha fatto e perché gli è rimasto in mente; 2) se preferisce viaggiare da solo, in coppia o in gruppo, e quali vantaggi vede in ciascuno; 3) come organizza un viaggio (prenotazioni, budget, itinerario) e cosa non può mai mancare nella valigia. Chiudi chiedendogli una città italiana che vorrebbe visitare e cosa lo attrae." },
+    { id: "cucina", title: "La cucina e la cultura del cibo", desc: "饮食文化",
+      prompt: "Chiedi allo studente: 1) qual è il piatto tipico della sua regione o del suo paese e come si prepara; 2) se cucina abitualmente e quali difficoltà incontra; 3) cosa pensa della cucina italiana rispetto a quella del suo paese, con un confronto concreto. Poi chiedigli se è d'accordo con chi dice che mangiare insieme in famiglia è importante." },
+    { id: "media", title: "I media e i social network", desc: "媒体与社交媒体",
+      prompt: "Chiedi allo studente: 1) quali social network usa e per quali scopi (informarsi, lavoro, svago); 2) come si informa e se si fida dei media tradizionali o delle fonti online; 3) quali rischi vede nell'uso dei social, chiedendo un esempio concreto di notizia falsa o di dipendenza. Concludi chiedendogli se pubblicherebbe mai contenuti personali per lavoro." },
+    { id: "famiglia", title: "La famiglia e le generazioni", desc: "家庭与代际",
+      prompt: "Chiedi allo studente: 1) com'è composta la sua famiglia e che rapporto ha con i genitori o i nonni; 2) quali differenze vede tra la vita dei giovani di oggi e quella dei suoi genitori alla stessa età; 3) se ritiene giusto che i figli adulti vivano con i genitori più a lungo rispetto al passato. Concludi chiedendogli che consiglio darebbe a un giovane che vuole andare a vivere da solo." },
+    { id: "citta", title: "La vita in città e in campagna", desc: "城市生活",
+      prompt: "Chiedi allo studente: 1) dove vive adesso e cosa gli piace o non gli piace del suo quartiere; 2) quali sono secondo lui i problemi principali delle città moderne (traffico, costo degli affitti, inquinamento, solitudine); 3) se preferirebbe abitare in centro, in periferia o in campagna, motivando la scelta. Poi chiedigli un'idea concreta per rendere le città più vivibili." },
+    { id: "futuro", title: "Il lavoro dei sogni e il futuro", desc: "职业规划",
+      prompt: "Chiedi allo studente: 1) qual è il lavoro dei suoi sogni e quali competenze gli mancano per raggiungerlo; 2) se preferisce la stabilità di un posto fisso o la flessibilità di lavorare come freelance, motivando la risposta; 3) dove vorrebbe vivere e lavorare tra cinque anni e perché. Concludi chiedendogli cosa farebbe se, dopo la laurea, non trovasse lavoro nel suo settore." },
+    { id: "solidarieta", title: "La solidarietà e il volontariato", desc: "社会福利与志愿",
+      prompt: "Chiedi allo studente: 1) se ha mai fatto volontariato o aiutato qualcuno in difficoltà, e come si è sentito; 2) quali problemi sociali della sua zona richiedono più aiuto secondo lui; 3) se ritiene che lo Stato o i cittadini debbano occuparsi dei più deboli, con un esempio. Chiudi chiedendogli un progetto di volontariato che organizzerebbe nella sua città." },
   ],
   _chatHistory: [],
   _currentTopic: null,
@@ -170,11 +191,16 @@ const SpeakingModule = {
     messages.appendChild(loadingEl);
     messages.scrollTop = messages.scrollHeight;
 
-    const systemPrompt = `Sei un esaminatore di italiano B2. Stai conducendo un esame orale sul tema: "${this._currentTopic.title}".
+    // 话题自带 prompt：写清楚这一步该问哪几个问题，避免 AI 问得空泛
+    const topicGuide = (this._currentTopic && this._currentTopic.prompt)
+      ? ("\nPercorso di domande previsto per questo tema: " + this._currentTopic.prompt)
+      : "";
+
+    const systemPrompt = `Sei un esaminatore di italiano B2. Stai conducendo un esame orale sul tema: "${this._currentTopic.title}".${topicGuide}
 Regole:
 1. Poni una domanda alla volta in italiano.
-2. Se è la prima volta (l'utente dice "start"), fai una domanda di apertura.
-3. Rispondi alle risposte dello studente e fai una domanda di follow-up.
+2. Se è la prima volta (l'utente dice "start"), fai la prima domanda del percorso indicato sopra.
+3. Rispondi alle risposte dello studente, segui il percorso di domande e fai una domanda di follow-up.
 4. Ogni 3-4 messaggi, fornisci una breve valutazione in cinese (中文) su accuratezza grammaticale e fluidità.
 5. Usa un italiano naturale e a livello B2.
 6. Mantieni le risposte concise (massimo 2-3 frasi).`;
