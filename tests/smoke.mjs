@@ -67,7 +67,7 @@ if (!window.App) {
   process.exit(1);
 }
 
-const routes = ['home','practice','grammar','grammar-detail','reading','listening','writing','speaking','flashcards','mockexam','mistakes','progress','dailytasks','dictation','conjugation','prepositions','culture','examtips','profile','settings','tolci-home','tolci-practice-math','tolci-practice-logic','tolci-practice-physics','tolci-practice-chemistry','tolci-practice-reading','tolci-mockexam','tolci-vocab','tolci-progress','tolci-tasks','tolci-mistakes'];
+const routes = ['home','b2-home','practice','grammar','grammar-detail','reading','listening','writing','speaking','flashcards','mockexam','mistakes','progress','dailytasks','dictation','conjugation','prepositions','culture','examtips','profile','settings','tolci-home','tolci-practice-math','tolci-practice-logic','tolci-practice-physics','tolci-practice-chemistry','tolci-practice-reading','tolci-mockexam','tolci-vocab','tolci-progress','tolci-tasks','tolci-mistakes'];
 
 const failures = [];
 for (const route of routes) {

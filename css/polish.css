@@ -241,3 +241,94 @@ body.sidebar-open .sidebar-overlay { opacity: 1; pointer-events: auto; }
   body.sidebar-open .sidebar { transform: translateX(0); }
   .menu-btn { display: inline-flex; }
 }
+
+/* ===== 侧边栏分节：B2 与 TOLC-I 各自成组 ===== */
+/* 注意：polish.css:46 起的通用 .nav-item 规则没有 .sidebar 限定，
+   会带上 margin/padding/min-width，所以这里的样式必须用 .sidebar-nav .xxx 提权 */
+.sidebar-nav { overflow-y: auto; overflow-x: hidden; padding-right: 2px; }
+/* 侧边栏现在有 12 个入口（B2 五个 + TOLC 六个 + 总览），紧凑一点整屏放得下 */
+.sidebar-nav .nav-item,
+.sidebar-footer .nav-item { padding: 10px 12px; font-size: 14px; gap: 10px; }
+.sidebar-nav .nav-item svg,
+.sidebar-footer .nav-item svg { width: 20px; height: 20px; }
+.sidebar-nav::-webkit-scrollbar { width: 6px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+
+.sidebar-nav .sidebar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-light);
+}
+.sidebar-nav .sidebar-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  padding: 2px 14px 4px;
+  text-transform: none;
+}
+/* 两条备考线各给一个色标：B2 暖棕、TOLC-I 冷蓝灰 */
+.sidebar-nav .sidebar-section-b2 .sidebar-section-title::before,
+.sidebar-nav .sidebar-section-tolci .sidebar-section-title::before {
+  content: "";
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: 1px;
+}
+.sidebar-nav .sidebar-section-b2 .sidebar-section-title::before { background: #A0522D; }
+.sidebar-nav .sidebar-section-tolci .sidebar-section-title::before { background: #3E4A5C; }
+html[data-theme="dark"] .sidebar-nav .sidebar-section-b2 .sidebar-section-title::before { background: #D08A57; }
+html[data-theme="dark"] .sidebar-nav .sidebar-section-tolci .sidebar-section-title::before { background: #8FA3BA; }
+
+/* ===== 首页：备考方向入口 ===== */
+.home-section-title {
+  font-size: var(--fs-lg);
+  font-family: var(--font-serif);
+  color: var(--color-primary-dark);
+  margin: var(--space-lg) 0 var(--space-md);
+}
+.home-tracks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+.home-track {
+  position: relative;
+  border-radius: 20px;
+  padding: 26px 24px;
+  color: #FFF8F0;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+.home-track:hover { transform: translateY(-4px); }
+.home-track-icon { font-size: 40px; line-height: 1; margin-bottom: 14px; }
+.home-track h3 {
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0 0 6px;
+  color: #FFF8F0;
+  font-family: var(--font-serif);
+}
+.home-track p {
+  font-size: 13.5px;
+  margin: 0 0 14px;
+  color: rgba(255, 248, 240, 0.82);
+  line-height: 1.5;
+}
+.home-track-meta {
+  display: inline-block;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 248, 240, 0.95);
+}
+@media (max-width: 700px) {
+  .home-tracks { grid-template-columns: 1fr; }
+}

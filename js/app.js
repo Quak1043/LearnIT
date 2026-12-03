@@ -9,6 +9,45 @@ const App = {
   _pageTitle: "LearnIT",
   _initialized: false,
 
+  // 路由标题表。放到对象上是为了首页「继续上次」能读到，不用再维护第二份。
+  _titles: {
+    home: "LearnIT",
+    "b2-home": "B2 备考",
+    practice: "专项练习",
+    grammar: "语法练习",
+    "grammar-detail": "语法详解",
+    reading: "阅读理解",
+    listening: "听力理解",
+    writing: "写作练习",
+    speaking: "口语模拟",
+    flashcards: "词汇闪卡",
+    mockexam: "模拟考试",
+    "mockexam-take": "模拟考试",
+    "mockexam-result": "考试结果",
+    mistakes: "错题本",
+    progress: "学习进度",
+    dailytasks: "每日任务",
+    dictation: "听写练习",
+    conjugation: "动词变位",
+    prepositions: "介词搭配",
+    culture: "文化阅读",
+    examtips: "考试攻略",
+    profile: "我的",
+    settings: "设置",
+    "tolci-home": "TOLC-I",
+    "tolci-practice-math": "TOLC-I 数学",
+    "tolci-practice-logic": "TOLC-I 逻辑",
+    "tolci-practice-physics": "TOLC-I 物理",
+    "tolci-practice-chemistry": "TOLC-I 化学",
+    "tolci-practice-reading": "TOLC-I 阅读",
+    "tolci-mockexam": "TOLC-I 模考",
+    "tolci-mockexam-take": "TOLC-I 模考",
+    "tolci-vocab": "学术词汇本",
+    "tolci-progress": "TOLC-I 进度",
+    "tolci-mistakes": "TOLC-I 错题本",
+    "tolci-tasks": "每日任务"
+  },
+
   async init() {
     if (this._initialized) return;
     this._initialized = true;
@@ -126,21 +165,37 @@ const App = {
     }
 
     // 更新底部导航高亮
+    const B2_PRACTICE = ["grammar","reading","listening","writing","speaking","flashcards","dictation","conjugation","prepositions","culture"];
+    const TOLCI_PRACTICE = ["tolci-practice-math","tolci-practice-logic","tolci-practice-physics","tolci-practice-chemistry","tolci-practice-reading"];
     document.querySelectorAll(".nav-item").forEach(item => {
       item.classList.remove("active");
       const itemRoute = item.dataset.route;
       // 模糊匹配：如 "grammar" 属于 "practice" 分类
       if (itemRoute === route ||
-          (itemRoute === "practice" && ["grammar","reading","listening","writing","speaking","flashcards","dictation","conjugation","prepositions","culture"].includes(route)) ||
-          (itemRoute === "mockexam" && route.startsWith("mock")) ||
+          (itemRoute === "practice" && B2_PRACTICE.includes(route)) ||
+          (itemRoute === "mockexam" && route.startsWith("mockexam")) ||
+          (itemRoute === "tolci-home" && TOLCI_PRACTICE.includes(route)) ||
+          (itemRoute === "tolci-mockexam" && (route === "tolci-mockexam-take" || route.startsWith("tolci-mockexam-result-"))) ||
           (itemRoute === "progress" && route === "dailytasks")) {
         item.classList.add("active");
       }
     });
 
-    // 处理返回按钮显示
-    const showBack = !["home","practice","mockexam","mistakes","progress","profile","settings","tolci-home"].includes(route);
+    // 处理返回按钮显示：顶层页面不给返回箭头
+    const TOP_LEVEL = ["home","b2-home","practice","mockexam","mistakes","progress","profile","settings",
+      "tolci-home","tolci-tasks","tolci-mockexam","tolci-mistakes","tolci-progress","tolci-vocab"];
+    const showBack = !TOP_LEVEL.includes(route);
     document.getElementById("headerBack").style.display = showBack ? "flex" : "none";
+
+    // 记住最后停留的页面，供首页「继续上次」使用。
+    // 入口页不记，否则「继续上次」等于原地踏步；任务清单页不记，
+    // 因为「继续上次：每日任务」等于没告诉用户该练什么；
+    // 考试页和成绩页也不记 —— 回到半截的卷子或一张旧成绩单没有意义。
+    const transient = route.startsWith("mockexam-") || route.startsWith("tolci-mockexam-");
+    const noResume = route === "dailytasks";
+    if (!TOP_LEVEL.includes(route) && !transient && !noResume) {
+      Utils.lsSet("lastRoute", { route, title: this._titles[route] || route, at: Date.now() });
+    }
 
     // 渲染页面
     this.renderPage(route);
@@ -168,6 +223,7 @@ const App = {
     // 路由映射到模块
     const routeMap = {
       home: () => HomeModule.render(main),
+      "b2-home": () => HomeModule.renderB2(main),
       practice: () => HomeModule.renderPractice(main),
       grammar: () => GrammarModule.render(main),
       "grammar-detail": () => GrammarModule.renderDetail(main),
@@ -234,45 +290,7 @@ const App = {
 
   // 更新页面标题
   updatePageTitle(route) {
-    const titles = {
-      home: "LearnIT",
-      practice: "专项练习",
-      grammar: "语法练习",
-      "grammar-detail": "语法详解",
-      reading: "阅读理解",
-      listening: "听力理解",
-      writing: "写作练习",
-      speaking: "口语模拟",
-      flashcards: "词汇闪卡",
-      mockexam: "模拟考试",
-      "mockexam-take": "模拟考试",
-      "mockexam-result": "考试结果",
-      mistakes: "错题本",
-      progress: "学习进度",
-      dailytasks: "每日任务",
-      dictation: "听写练习",
-      conjugation: "动词变位",
-      prepositions: "介词搭配",
-      culture: "文化阅读",
-
-      examtips: "考试攻略",
-
-      profile: "我的",
-      settings: "设置",
-      "tolci-home": "TOLC-I",
-      "tolci-practice-math": "TOLC-I 数学",
-      "tolci-practice-logic": "TOLC-I 逻辑",
-      "tolci-practice-physics": "TOLC-I 物理",
-      "tolci-practice-chemistry": "TOLC-I 化学",
-      "tolci-practice-reading": "TOLC-I 阅读",
-      "tolci-mockexam": "TOLC-I 模考",
-      "tolci-mockexam-take": "TOLC-I 模考",
-      "tolci-vocab": "学术词汇本",
-      "tolci-progress": "TOLC-I 进度",
-      "tolci-mistakes": "TOLC-I 错题本",
-      "tolci-tasks": "每日任务"
-    };
-    document.getElementById("pageTitle").textContent = titles[route] || "LearnIT";
+    document.getElementById("pageTitle").textContent = this._titles[route] || "LearnIT";
   },
 
   // 渲染"我的"页面
