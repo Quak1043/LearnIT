@@ -76,6 +76,35 @@ php -S localhost:8000
 
 访问 <http://localhost:8000>
 
+> ⚠️ 别双击 `app.html` 用 `file://` 打开。浏览器禁止 `file://` 页面访问本机端口，
+> 也禁止 https 页面访问 `127.0.0.1`，AI 功能和 IndexedDB 都会不正常。
+
+#### 想让 AI 功能离线可用：`tools/local-ai-server.mjs`
+
+一个本地服务器，同时干两件事：静态托管这个仓库 + 实现前端一直在请求的
+`POST /api/ai`。这样写作批改、口语对话、TOLC 讲解不用 DeepSeek Key、也不用联网。
+
+```bash
+node tools/local-ai-server.mjs                                   # 默认后端 = 本机 magpie 网关
+LEARNIT_AI_BACKEND=ollama node tools/local-ai-server.mjs         # 换成完全本地的 Ollama
+LEARNIT_AI_BACKEND=deepseek DEEPSEEK_API_KEY=sk-xxx node tools/local-ai-server.mjs
+```
+
+然后开 <http://127.0.0.1:8080/app.html>（必须用 `127.0.0.1`，不是 `localhost`）。
+
+三种后端的差别：
+
+| 后端 | 依赖 | 说明 |
+| --- | --- | --- |
+| `magpie`（默认） | 本机 `magpie.exe` 在 `127.0.0.1:3425` | 复用 DSH 自带模型网关，写作批改约 4 秒 |
+| `ollama` | `ollama serve` | 完全离线，4B 模型批改约 12 秒；qwen3 需走原生 `/api/chat` + `think:false`，否则思维链会吃光 content |
+| `deepseek` | 网络 + `DEEPSEEK_API_KEY` | 效果最好，但要有 Key |
+
+环境变量：`PORT`（默认 8080）、`HOST`（默认 127.0.0.1）、`MAGPIE_URL`、`MAGPIE_MODEL`、
+`OLLAMA_URL`、`OLLAMA_MODEL`、`DEEPSEEK_API_KEY`、`DEEPSEEK_MODEL`。
+
+这个服务只监听本机回环地址，只给自己一台机器用，没有鉴权。
+
 ### 3. 配置 Firebase（可选）
 
 两步：填配置 + **部署安全规则**。第二步不做，登录后所有数据只会留在本机。
@@ -257,6 +286,9 @@ LearnIT/
 │       └── helpers.js
 ├── icons/
 │   └── icon.svg
+├── tools/
+│   ├── local-ai-server.mjs  # 本地静态服务 + /api/ai 转发（接本机模型，不参与部署）
+│   └── build-glossary.mjs   # 悬浮翻译词表生成器
 └── tests/                # jsdom 冒烟测试（不参与部署）
     ├── smoke.mjs         # 31 条路由冒烟
     └── interact.mjs      # 12 项关键交互冒烟
