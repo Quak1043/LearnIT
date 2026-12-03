@@ -508,11 +508,11 @@ const QuizEngine = {
 
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px">
             <div>
-              <div style="font-size:36px;font-weight:700;color:var(--color-primary);font-family:var(--font-serif)">${correct}/${total}</div>
+              <div id="quizScore" style="font-size:36px;font-weight:700;color:var(--color-primary);font-family:var(--font-serif)">${correct}/${total}</div>
               <div style="font-size:13px;color:var(--text-muted)">正确/总数</div>
             </div>
             <div>
-              <div style="font-size:36px;font-weight:700;color:${accuracy >= 80 ? "var(--color-success)" : accuracy >= 60 ? "var(--color-warning)" : "var(--color-error)"};font-family:var(--font-serif)">${accuracy}%</div>
+              <div id="quizAccuracy" style="font-size:36px;font-weight:700;color:${accuracy >= 80 ? "var(--color-success)" : accuracy >= 60 ? "var(--color-warning)" : "var(--color-error)"};font-family:var(--font-serif)">${accuracy}%</div>
               <div style="font-size:13px;color:var(--text-muted)">正确率</div>
             </div>
             <div>
@@ -528,6 +528,10 @@ const QuizEngine = {
         </div>
       </div>
     `;
+
+    // 分数从 0 跳上来：正确/总数 与 正确率 两条一起滚，比静态数字更像"结算"
+    Utils.countUp(this._container.querySelector("#quizScore"), correct, (v) => Math.round(v) + "/" + total);
+    Utils.countUp(this._container.querySelector("#quizAccuracy"), accuracy, (v) => Math.round(v) + "%");
 
     if (this._options.onComplete) {
       this._options.onComplete({ total, correct, accuracy, timeSpent });

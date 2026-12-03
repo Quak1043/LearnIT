@@ -77,6 +77,45 @@ const Utils = {
     return `${h}小时${m % 60}分钟`;
   },
 
+  // ===== 动效辅助 =====
+  // 系统开了"减少动态效果"就一律走静态分支，别让动效变成晕眩源
+  reducedMotion() {
+    try {
+      return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    } catch (e) {
+      return false;
+    }
+  },
+
+  // 数字滚动：0 缓动到 to（kittenjam #84）。先把终值写进去，
+  // 这样动画被禁用、标签在后台、或者中途切页时，数字也不会停在 0。
+  countUp(el, to, format) {
+    if (!el) return;
+    const fmt = typeof format === "function" ? format : (v) => String(Math.round(v));
+    const target = Number(to) || 0;
+    el.textContent = fmt(target);
+    el.classList.add("count-up");
+    if (!target || this.reducedMotion()) return;
+
+    const dur = 700;
+    const start = Date.now();
+    const step = () => {
+      const t = Math.min(1, (Date.now() - start) / dur);
+      if (t >= 1) { el.textContent = fmt(target); return; }
+      const eased = 1 - Math.pow(1 - t, 3);   // power3.out：越快越慢，停在终值上
+      el.textContent = fmt(target * eased);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  },
+
+  // 交错入场延迟：从中间往两边扩散（kittenjam #82 的节奏），
+  // 以前是按 index 顺序 60ms 递增，现在让视线先落在网格中心那张卡上。
+  waveDelay(i, n, base = 80, step = 70) {
+    const d = Math.abs(i - (n - 1) / 2);
+    return Math.round((base + d * step) / 5) * 5;
+  },
+
   // ===== 用户设置读取 =====
   // settings.js 把开关都存在 app_settings 里，其它模块统一从这里读，避免各写各的默认值
   setting(key, fallback) {

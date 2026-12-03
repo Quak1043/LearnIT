@@ -87,11 +87,11 @@ const ProgressModule = {
     });
     const avgAccuracy = totalAnswered > 0 ? Math.round(totalCorrect / totalAnswered * 100) : 0;
 
-    // 更新统计数字
-    document.getElementById("totalQuestions").textContent = totalQuestions;
-    document.getElementById("totalTime").textContent = Utils.formatDuration(totalTime);
-    document.getElementById("studyDays").textContent = studyDays;
-    document.getElementById("avgAccuracy").textContent = avgAccuracy + "%";
+    // 更新统计数字：从 0 滚到终值（countUp 会先把终值写好，动画失败也不会显示 0）
+    Utils.countUp(document.getElementById("totalQuestions"), totalQuestions);
+    Utils.countUp(document.getElementById("totalTime"), totalTime, (v) => Utils.formatDuration(Math.round(v)));
+    Utils.countUp(document.getElementById("studyDays"), studyDays);
+    Utils.countUp(document.getElementById("avgAccuracy"), avgAccuracy, (v) => Math.round(v) + "%");
 
     // 渲染默认图表（每日刷题）
     this.renderDailyChart(allLogs);

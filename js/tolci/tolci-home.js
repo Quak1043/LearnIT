@@ -115,23 +115,29 @@ const TolciHomeModule = {
     container.innerHTML = `
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
         <div class="card card-body" style="text-align:center;padding:16px">
-          <div style="font-size:28px;font-weight:700;color:${this.TOLCI_COLOR};font-family:var(--font-serif)">${stats.totalQuestions}</div>
+          <div id="tolciStatQ" style="font-size:28px;font-weight:700;color:${this.TOLCI_COLOR};font-family:var(--font-serif)">${stats.totalQuestions}</div>
           <div style="font-size:12px;color:var(--text-muted);margin-top:2px">总刷题数</div>
         </div>
         <div class="card card-body" style="text-align:center;padding:16px">
-          <div style="font-size:28px;font-weight:700;color:${stats.avgAccuracy >= 70 ? "var(--color-success)" : stats.avgAccuracy >= 50 ? "var(--color-warning)" : "var(--color-error)"};font-family:var(--font-serif)">${stats.avgAccuracy}%</div>
+          <div id="tolciStatAcc" style="font-size:28px;font-weight:700;color:${stats.avgAccuracy >= 70 ? "var(--color-success)" : stats.avgAccuracy >= 50 ? "var(--color-warning)" : "var(--color-error)"};font-family:var(--font-serif)">${stats.avgAccuracy}%</div>
           <div style="font-size:12px;color:var(--text-muted);margin-top:2px">平均正确率</div>
         </div>
         <div class="card card-body" style="text-align:center;padding:16px">
-          <div style="font-size:28px;font-weight:700;color:${this.TOLCI_COLOR};font-family:var(--font-serif)">${stats.mockCount}</div>
+          <div id="tolciStatMock" style="font-size:28px;font-weight:700;color:${this.TOLCI_COLOR};font-family:var(--font-serif)">${stats.mockCount}</div>
           <div style="font-size:12px;color:var(--text-muted);margin-top:2px">模考次数</div>
         </div>
         <div class="card card-body" style="text-align:center;padding:16px">
-          <div style="font-size:28px;font-weight:700;color:${this.TOLCI_COLOR};font-family:var(--font-serif)">${stats.vocabCount}</div>
+          <div id="tolciStatVocab" style="font-size:28px;font-weight:700;color:${this.TOLCI_COLOR};font-family:var(--font-serif)">${stats.vocabCount}</div>
           <div style="font-size:12px;color:var(--text-muted);margin-top:2px">词汇量</div>
         </div>
       </div>
     `;
+
+    // 四格数字从 0 滚上来
+    window.Utils.countUp(container.querySelector("#tolciStatQ"), stats.totalQuestions);
+    window.Utils.countUp(container.querySelector("#tolciStatAcc"), stats.avgAccuracy, (v) => Math.round(v) + "%");
+    window.Utils.countUp(container.querySelector("#tolciStatMock"), stats.mockCount);
+    window.Utils.countUp(container.querySelector("#tolciStatVocab"), stats.vocabCount);
   },
 
   /**

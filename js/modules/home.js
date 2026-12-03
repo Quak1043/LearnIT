@@ -72,7 +72,7 @@ const HomeModule = {
     container.innerHTML = `
       <div class="container">
         <div class="anim-fade-in-up" style="margin-bottom:20px">
-          <h2 style="font-size:var(--fs-xl);margin-bottom:4px;color:var(--color-primary-dark)">Benvenuto!</h2>
+          <h2 style="font-size:var(--fs-xl);margin-bottom:4px;color:var(--color-primary-dark)"><span class="highlight-sweep">Benvenuto!</span></h2>
           <p class="text-muted">今天想练哪一块？</p>
         </div>
 
@@ -82,8 +82,8 @@ const HomeModule = {
             <div class="card-body" style="padding:18px">
               <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
                 <div>
-                  <div style="font-weight:600;font-size:16px">🔥 连续打卡 ${streak} 天</div>
-                  <div style="font-size:12.5px;color:var(--text-muted);margin-top:3px">累计学习 ${studyDays} 天 · 今日 B2 ${taskDone}/${taskTotal}${tolciTotal ? " · TOLC-I " + tolciDone + "/" + tolciTotal : ""}</div>
+                  <div style="font-weight:600;font-size:16px">🔥 连续打卡 <span id="homeStreakN">${streak}</span> 天</div>
+                  <div style="font-size:12.5px;color:var(--text-muted);margin-top:3px">累计学习 <span id="homeStudyDays">${studyDays}</span> 天 · 今日 B2 ${taskDone}/${taskTotal}${tolciTotal ? " · TOLC-I " + tolciDone + "/" + tolciTotal : ""}</div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
                   ${lastRoute ? `<button class="btn btn-primary btn-sm" id="homeContinue">继续上次：${window.Utils.escapeHtml(lastTitle)}</button>` : ""}
@@ -93,10 +93,10 @@ const HomeModule = {
               </div>
               <div style="display:flex;gap:6px;margin-top:14px">
                 <div style="flex:1;background:var(--bg-secondary);height:6px;border-radius:3px;overflow:hidden">
-                  <div style="width:${taskPct}%;background:linear-gradient(90deg,#C47844,#A0522D);height:100%;transition:width 0.4s ease"></div>
+                  <div class="home-bar" data-w="${taskPct}" style="width:0;background:linear-gradient(90deg,#C47844,#A0522D);height:100%;transition:width 0.6s cubic-bezier(0.22,1,0.36,1)"></div>
                 </div>
                 ${tolciTotal ? `<div style="flex:1;background:var(--bg-secondary);height:6px;border-radius:3px;overflow:hidden">
-                  <div style="width:${Math.round((tolciDone / tolciTotal) * 100)}%;background:linear-gradient(90deg,#5C6B80,#3E4A5C);height:100%;transition:width 0.4s ease"></div>
+                  <div class="home-bar" data-w="${Math.round((tolciDone / tolciTotal) * 100)}" style="width:0;background:linear-gradient(90deg,#5C6B80,#3E4A5C);height:100%;transition:width 0.6s cubic-bezier(0.22,1,0.36,1)"></div>
                 </div>` : ""}
               </div>
             </div>
@@ -113,6 +113,15 @@ const HomeModule = {
 
     this.renderCountdown(container);
     this.renderTracks(container);
+
+    // 数字从 0 滚上来、进度条从 0 填上去（放到 rAF 里，否则浏览器会把初始值直接铺开、看不到动画）
+    window.Utils.countUp(container.querySelector("#homeStreakN"), streak);
+    window.Utils.countUp(container.querySelector("#homeStudyDays"), studyDays);
+    requestAnimationFrame(() => {
+      container.querySelectorAll(".home-bar").forEach((bar) => {
+        bar.style.width = (bar.dataset.w || 0) + "%";
+      });
+    });
 
     // 今日卡片：点空白去每日任务，点「继续上次」回到上次的内容页
     const todayCard = container.querySelector("#homeTodayCard");
@@ -170,7 +179,7 @@ const HomeModule = {
       el.className = "home-track";
       el.style.background = tk.bg;
       el.style.boxShadow = tk.shadow;
-      el.style.animationDelay = (i + 2) * 60 + "ms";
+      el.style.animationDelay = 120 + i * 90 + "ms";
       el.innerHTML = `
         <div class="home-track-icon">${tk.icon}</div>
         <h3>${tk.title}</h3>
@@ -234,7 +243,7 @@ const HomeModule = {
     cards.forEach((card, i) => {
       const el = document.createElement("div");
       el.className = "module-card anim-hidden";
-      el.style.animationDelay = `${(i + 2) * 60}ms`;
+      el.style.animationDelay = window.Utils.waveDelay(i, cards.length) + "ms";
       el.innerHTML = `
         <div class="module-card-icon">${card.icon}</div>
         <h3>${card.title}</h3>
@@ -321,7 +330,7 @@ const HomeModule = {
     items.forEach((item, i) => {
       const el = document.createElement("div");
       el.className = "module-card anim-hidden";
-      el.style.animationDelay = `${i * 60}ms`;
+      el.style.animationDelay = window.Utils.waveDelay(i, items.length) + "ms";
       el.innerHTML = `
         <div class="module-card-icon">${item.icon}</div>
         <h3>${item.title}</h3>

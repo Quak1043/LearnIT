@@ -381,7 +381,8 @@ textarea.input-field {
 }
 
 .module-card.animate-in {
-  animation: fadeInUp 0.5s ease forwards;
+  animation: fadeInUp 0.5s ease backwards;
+  opacity: 1;
 }
 
 .module-card::before {

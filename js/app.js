@@ -339,7 +339,7 @@ const App = {
             <p class="text-muted" style="font-size:14px">${Utils.escapeHtml(userEmail)}</p>
             <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
               <span class="badge badge-primary">B2 备考中</span>
-              <span class="badge badge-success">累计学习 ${studyDays} 天</span>
+              <span class="badge badge-success">累计学习 <span id="pfStudyDays">${studyDays}</span> 天</span>
             </div>
           </div>
         </div>
@@ -349,19 +349,19 @@ const App = {
           <h3 style="margin-bottom:16px;color:var(--color-primary-dark)">学习概览</h3>
           <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
             <div class="card card-body" style="text-align:center;padding:20px">
-              <div style="font-size:32px;font-weight:700;color:var(--color-primary);font-family:var(--font-serif)">${totalQuestions}</div>
+              <div style="font-size:32px;font-weight:700;color:var(--color-primary);font-family:var(--font-serif)" id="pfQuestions">${totalQuestions}</div>
               <div style="font-size:13px;color:var(--text-muted);margin-top:4px">总答题数</div>
             </div>
             <div class="card card-body" style="text-align:center;padding:20px">
-              <div style="font-size:32px;font-weight:700;color:var(--color-primary);font-family:var(--font-serif)">${totalFlashcards}</div>
+              <div style="font-size:32px;font-weight:700;color:var(--color-primary);font-family:var(--font-serif)" id="pfFlashcards">${totalFlashcards}</div>
               <div style="font-size:13px;color:var(--text-muted);margin-top:4px">闪卡复习次数</div>
             </div>
             <div class="card card-body" style="text-align:center;padding:20px">
-              <div style="font-size:32px;font-weight:700;color:var(--color-primary);font-family:var(--font-serif)">${studyDays}</div>
+              <div style="font-size:32px;font-weight:700;color:var(--color-primary);font-family:var(--font-serif)" id="pfDays">${studyDays}</div>
               <div style="font-size:13px;color:var(--text-muted);margin-top:4px">学习天数</div>
             </div>
             <div class="card card-body" style="text-align:center;padding:20px">
-              <div style="font-size:32px;font-weight:700;color:var(--color-primary);font-family:var(--font-serif)">${totalHours}h</div>
+              <div style="font-size:32px;font-weight:700;color:var(--color-primary);font-family:var(--font-serif)" id="pfHours">${totalHours}h</div>
               <div style="font-size:13px;color:var(--text-muted);margin-top:4px">总学习时长</div>
             </div>
           </div>
@@ -413,6 +413,13 @@ const App = {
         </div>
       </div>
     `;
+
+    // 数字滚动：先把终值写进 DOM（模板里已有），再从这里从 0 滚上来
+    Utils.countUp(container.querySelector("#pfStudyDays"), studyDays);
+    Utils.countUp(container.querySelector("#pfQuestions"), totalQuestions);
+    Utils.countUp(container.querySelector("#pfFlashcards"), totalFlashcards);
+    Utils.countUp(container.querySelector("#pfDays"), studyDays);
+    Utils.countUp(container.querySelector("#pfHours"), parseFloat(totalHours), (v) => (totalTime >= 36000 ? Math.round(v) : v.toFixed(1)) + "h");
   },
 
   // 退出登录

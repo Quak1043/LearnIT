@@ -4,8 +4,8 @@
 // ============================================
 
 // 改版本号 = 逼老客户端重新预缓存，新增/改动的脚本才不会继续用旧的
-const CACHE_NAME = 'learnit-v7';
-const RUNTIME_CACHE = 'learnit-runtime-v7';
+const CACHE_NAME = 'learnit-v8';
+const RUNTIME_CACHE = 'learnit-runtime-v8';
 
 // 需要缓存的静态资源
 // 预缓存清单必须覆盖 app.html 真正引用的每个脚本和样式表，
