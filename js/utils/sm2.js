@@ -20,6 +20,9 @@ const SM2 = {
     3: null  // Easy → 按 ease factor 计算（加速）
   },
 
+  // leech（顽固卡）阈值：累计忘记这么多次就标成顽固卡
+  LEECH_THRESHOLD: 4,
+
   // 初始化新卡片
   createCard() {
     return {
@@ -28,7 +31,23 @@ const SM2 = {
       repetitions: 0,     // 已复习次数
       // 新卡不该一创建就"到期"：给 1 天缓冲，否则"待复习"和"新卡片"统计会重叠
       dueDate: Date.now() + 24 * 60 * 60 * 1000, // 下次到期时间
-      lastReview: null    // 上次复习时间
+      lastReview: null,   // 上次复习时间
+      lapses: 0,          // 累计忘记次数（leech 判定用）
+      leech: false        // 是否顽固卡
+    };
+  },
+
+  // 重置一张卡的学习进度（保留单词/释义等业务字段）
+  resetCard(card) {
+    return {
+      ...card,
+      ease: 2.5,
+      interval: 0,
+      repetitions: 0,
+      dueDate: Date.now() + 24 * 60 * 60 * 1000,
+      lastReview: null,
+      lapses: 0,
+      leech: false
     };
   },
 
@@ -37,12 +56,19 @@ const SM2 = {
     const now = Date.now();
     let { ease, interval, repetitions } = card;
 
+    // leech 用全生命周期的累计 lapse：只在"忘了"时 +1，其它评分不清零
+    let lapses = card.lapses || 0;
+    let leech = !!card.leech;
+
     switch (rating) {
       case this.RATINGS.AGAIN:
         // 忘了：重置
         repetitions = 0;
         interval = 0;
         ease = Math.max(1.3, ease - 0.2);
+        lapses += 1;
+        // 一旦达到阈值就永久标记（除非用户手动重置卡片进度）
+        if (lapses >= this.LEECH_THRESHOLD) leech = true;
         break;
 
       case this.RATINGS.HARD:
@@ -95,7 +121,9 @@ const SM2 = {
       interval,
       repetitions,
       dueDate,
-      lastReview: now
+      lastReview: now,
+      lapses,
+      leech
     };
   },
 
