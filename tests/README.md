@@ -10,7 +10,7 @@ npm install
 npm test
 ```
 
-- `node smoke.mjs` —— 把 app.html 里全部本地 script 内联进虚拟 DOM，然后逐个 `App.navigate()` 走 31 条路由，
+- `node smoke.mjs` —— 把 app.html 里全部本地 script 内联进虚拟 DOM，然后逐个 `App.navigate()` 走 32 条路由，
   断言每页没有出现"页面加载失败"、控制台没有未捕获错误。
 - `node interact.mjs` —— 12 项点击级交互：语法答题 + 反馈 + 答题后立刻切页、每日任务首次勾选、进度页 5 个图表 tab
   （顺带检测同一 canvas 是否被重复 `new Chart`）、闪卡翻卡评分、模考开考/答题/下一题/计时器、TOLC 任务学习模式、TOLC 模考开考、设置页渲染。
